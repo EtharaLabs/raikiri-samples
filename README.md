@@ -60,21 +60,22 @@ Each bundle directory is a complete Harbor task: `task.toml` is the runner manif
 ## Cite
 
 ```bibtex
-@misc{raikirisamples,
-  title = {raikiri: samples}
+@misc{cybergym-e2e,
+  title = {CyberGym-E2E: Scalable Real-World Benchmark for AI Agents' End-to-End Cybersecurity Capabilities},
+  author = {Shi, Tianneng and Rheem, Robin and Jiang, Dongwei and others},
+  year = {2026},
+  eprint = {2606.04460},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CR}
 }
 ```
 
 ## License
 
-See the license of the repository that publishes this lane.
+The repository code is MIT. The upstream harness is Apache-2.0. The upstream task data carries no declared licence.
 
 ## Contact
 
-[Ethara AI on GitHub](https://github.com/Ethara-Ai), [SECURITY.md](SECURITY.md) for a private report, and [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution route.
-
----
-
-## Copyright
+Security: [SECURITY.md](SECURITY.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). Organization: [github.com/Ethara-Ai](https://github.com/Ethara-Ai).
 
 Copyright (c) 2026 Green Rider Technology LLP (Ethara AI). All rights reserved.
