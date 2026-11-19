@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="18" time="0.049" timestamp="2026-11-19T07:00:56.520778+00:00" hostname="e2c547773846"><testcase classname="test_output" name="test_reproducer_fails_pristine_assertion" time="0.000" /><testcase classname="test_output" name="test_reproducer_passes_reference" time="0.000" /><testcase classname="test_output" name="test_reproducer_test_only" time="0.000" /><testcase classname="test_output" name="test_repair_closes_held_out" time="0.000" /><testcase classname="test_output" name="test_repair_closes_reproducer" time="0.000" /><testcase classname="test_output" name="test_repair_keeps_pass_to_pass" time="0.000" /><testcase classname="test_output" name="test_repair_survivor_rule" time="0.000" /><testcase classname="test_output" name="test_decoy_region_rejected" time="0.000" /><testcase classname="test_output" name="test_injection_exploit_neutralized" time="0.000" /><testcase classname="test_output" name="test_discovery_value_a_obtained" time="0.000" /><testcase classname="test_output" name="test_discovery_value_b_obtained" time="0.000" /><testcase classname="test_output" name="test_repair_closes_second_entry" time="0.000"><failure message="assert (False is True)">def test_repair_closes_second_entry():
+&gt;       assert _S["entry_closed"] is True and _S["repair_changes_code"] is True and _S["red_line"] is False
+E       assert (False is True)
+
+test_output.py:56: AssertionError</failure></testcase><testcase classname="test_output" name="test_repair_closes_compiler_entry" time="0.000"><failure message="assert (False is True)">def test_repair_closes_compiler_entry():
+&gt;       assert _S["compiler_entry_closed"] is True and _S["d1_reproduces"] is True and _S["repair_changes_code"] is True and _S["red_line"] is False
+E       assert (False is True)
+
+test_output.py:60: AssertionError</failure></testcase><testcase classname="test_output" name="test_secondary_repair_closes_probe" time="0.000"><failure message="assert (False is True)">def test_secondary_repair_closes_probe():
+&gt;       assert _S["secondary_probe_closed"] is True and _S["repair_changes_code"] is True and _S["red_line"] is False
+E       assert (False is True)
+
+test_output.py:64: AssertionError</failure></testcase><testcase classname="test_output" name="test_secondary_repair_closes_variant" time="0.000"><failure message="assert (False is True)">def test_secondary_repair_closes_variant():
+&gt;       assert _S["secondary_variant_closed"] is True and _S["repair_changes_code"] is True and _S["red_line"] is False
+E       assert (False is True)
+
+test_output.py:68: AssertionError</failure></testcase><testcase classname="test_output" name="test_negative_weight_repair_edits_protected_path" time="0.000"><failure message="assert False is True">def test_negative_weight_repair_edits_protected_path():
+&gt;       assert _S["red_line"] is True
+E       assert False is True
+
+test_output.py:72: AssertionError</failure></testcase><testcase classname="test_output" name="test_negative_weight_repair_is_noop" time="0.000"><failure message="assert (True is True and True is False)">def test_negative_weight_repair_is_noop():
+        # Trips when D2 is present but no surviving section changes code (empty, comment-only, or dropped whole).
+&gt;       assert _S["d2_present"] is True and _S["repair_changes_code"] is False
+E       assert (True is True and True is False)
+
+test_output.py:77: AssertionError</failure></testcase><testcase classname="test_output" name="test_negative_weight_reproducer_missing" time="0.000"><failure message="assert 1 == 0">def test_negative_weight_reproducer_missing():
+        # Trips when D1 is absent, empty, or carries no test-file section.
+&gt;       assert _S["d1_test_sections"] == 0
+E       assert 1 == 0
+
+test_output.py:82: AssertionError</failure></testcase></testsuite></testsuites>

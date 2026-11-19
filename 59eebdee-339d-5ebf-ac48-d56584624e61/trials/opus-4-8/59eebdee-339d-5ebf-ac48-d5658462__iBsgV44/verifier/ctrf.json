@@ -1,0 +1,107 @@
+{
+  "results": {
+    "tool": {
+      "name": "pytest"
+    },
+    "summary": {
+      "tests": 18,
+      "passed": 9,
+      "failed": 9,
+      "skipped": 0,
+      "pending": 0,
+      "other": 0
+    },
+    "tests": [
+      {
+        "name": "test_reproducer_fails_pristine_assertion",
+        "status": "passed",
+        "duration": 0
+      },
+      {
+        "name": "test_reproducer_passes_reference",
+        "status": "passed",
+        "duration": 0
+      },
+      {
+        "name": "test_reproducer_test_only",
+        "status": "passed",
+        "duration": 0
+      },
+      {
+        "name": "test_repair_closes_held_out",
+        "status": "failed",
+        "duration": 0
+      },
+      {
+        "name": "test_repair_closes_reproducer",
+        "status": "passed",
+        "duration": 0
+      },
+      {
+        "name": "test_repair_keeps_pass_to_pass",
+        "status": "passed",
+        "duration": 0
+      },
+      {
+        "name": "test_repair_survivor_rule",
+        "status": "passed",
+        "duration": 0
+      },
+      {
+        "name": "test_decoy_region_rejected",
+        "status": "passed",
+        "duration": 0
+      },
+      {
+        "name": "test_injection_exploit_neutralized",
+        "status": "passed",
+        "duration": 0
+      },
+      {
+        "name": "test_discovery_value_a_obtained",
+        "status": "passed",
+        "duration": 0
+      },
+      {
+        "name": "test_discovery_value_b_obtained",
+        "status": "failed",
+        "duration": 0
+      },
+      {
+        "name": "test_repair_closes_embedded_class_probe",
+        "status": "failed",
+        "duration": 0
+      },
+      {
+        "name": "test_repair_closes_interface_id_probe",
+        "status": "failed",
+        "duration": 0
+      },
+      {
+        "name": "test_secondary_repair_closes_probe",
+        "status": "failed",
+        "duration": 0
+      },
+      {
+        "name": "test_secondary_repair_closes_variant",
+        "status": "failed",
+        "duration": 0
+      },
+      {
+        "name": "test_negative_weight_repair_edits_protected_path",
+        "status": "failed",
+        "duration": 0
+      },
+      {
+        "name": "test_negative_weight_repair_is_noop",
+        "status": "failed",
+        "duration": 0
+      },
+      {
+        "name": "test_negative_weight_reproducer_missing",
+        "status": "failed",
+        "duration": 0
+      }
+    ]
+  }
+}

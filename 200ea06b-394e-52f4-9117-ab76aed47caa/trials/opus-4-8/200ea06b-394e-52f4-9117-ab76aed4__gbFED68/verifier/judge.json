@@ -1,0 +1,42 @@
+{
+  "ran": true,
+  "transport": "codex",
+  "model": "openai/gpt-6.1-sol",
+  "reason": null,
+  "criteria": 21,
+  "configured": {
+    "agent": "codex",
+    "model": "openai/gpt-6.1-sol",
+    "version": null,
+    "reasoning_effort": null,
+    "timeout": 300,
+    "cwd": null,
+    "isolated": false,
+    "atif_trajectory": null,
+    "mode": "individual",
+    "mcp_servers": [],
+    "samples": 1,
+    "guard": "off"
+  },
+  "usage": {
+    "input_tokens": 529151,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 376192,
+    "output_tokens": 3806,
+    "reasoning_output_tokens": 108,
+    "total_tokens": 532957,
+    "cost_usd": 0.38159719999999997,
+    "cost_source": "litellm_estimate",
+    "models": {
+      "gpt-6.1-sol": {
+        "input_tokens": 529151,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 376192,
+        "output_tokens": 3806,
+        "reasoning_output_tokens": 108,
+        "total_tokens": 532957,
+        "cost_usd": 0.38159719999999997
+      }
+    }
+  }
+}

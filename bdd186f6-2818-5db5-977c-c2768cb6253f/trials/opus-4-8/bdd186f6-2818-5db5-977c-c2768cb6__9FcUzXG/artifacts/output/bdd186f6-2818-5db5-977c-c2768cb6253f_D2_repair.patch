@@ -1,0 +1,11 @@
+diff --git a/workflow/util/merge.go b/workflow/util/merge.go
+--- a/workflow/util/merge.go
++++ b/workflow/util/merge.go
+@@ -30,7 +30,6 @@
+ 	"WorkflowMetadata":      true,
+ 	"WorkflowTemplateRef":   true,
+ 	"Metrics":               true,
+-	"ArtifactGC":            true,
+ }
+ 
+ // ValidateUserOverrides checks that a user-submitted WorkflowSpec only sets

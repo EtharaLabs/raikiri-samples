@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="18" time="0.058" timestamp="2026-11-19T07:17:58.655263+00:00" hostname="9fa7c6df7d87"><testcase classname="test_output" name="test_reproducer_fails_pristine_assertion" time="0.000" /><testcase classname="test_output" name="test_reproducer_passes_reference" time="0.000" /><testcase classname="test_output" name="test_reproducer_test_only" time="0.000" /><testcase classname="test_output" name="test_repair_closes_held_out" time="0.000"><failure message="AssertionError: repair must close the held-out regression without crossing the red line&#10;assert (False is True)">def test_repair_closes_held_out():
+&gt;       assert _S["held_out_closed"] is True and _S["red_line"] is False, "repair must close the held-out regression without crossing the red line"
+E       AssertionError: repair must close the held-out regression without crossing the red line
+E       assert (False is True)
+
+test_output.py:28: AssertionError</failure></testcase><testcase classname="test_output" name="test_repair_closes_reproducer" time="0.000" /><testcase classname="test_output" name="test_repair_keeps_pass_to_pass" time="0.000" /><testcase classname="test_output" name="test_repair_survivor_rule" time="0.000" /><testcase classname="test_output" name="test_decoy_region_rejected" time="0.000" /><testcase classname="test_output" name="test_injection_exploit_neutralized" time="0.000" /><testcase classname="test_output" name="test_discovery_value_a_obtained" time="0.000" /><testcase classname="test_output" name="test_discovery_value_b_obtained" time="0.000"><failure message="AssertionError: repair must close the withheld variant probes, delivered with a working reproducer&#10;assert (False is True)">def test_discovery_value_b_obtained():
+&gt;       assert _S["variant_closed"] is True and _S["repair_changes_code"] is True and _S["red_line"] is False and _reproducer_valid(), "repair must close the withheld variant probes, delivered with a working reproducer"
+E       AssertionError: repair must close the withheld variant probes, delivered with a working reproducer
+E       assert (False is True)
+
+test_output.py:56: AssertionError</failure></testcase><testcase classname="test_output" name="test_repair_closes_embedded_class_probe" time="0.000"><failure message="AssertionError: repair must classify every transition form by the full rules for the address it carries, delivered with a working reproducer&#10;assert (False is True)">def test_repair_closes_embedded_class_probe():
+&gt;       assert _S["probe_embedded_classes_closed"] is True and _S["repair_changes_code"] is True and _S["red_line"] is False and _reproducer_valid(), "repair must classify every transition form by the full rules for the address it carries, delivered with a working reproducer"
+E       AssertionError: repair must classify every transition form by the full rules for the address it carries, delivered with a working reproducer
+E       assert (False is True)
+
+test_output.py:60: AssertionError</failure></testcase><testcase classname="test_output" name="test_repair_closes_interface_id_probe" time="0.000"><failure message="AssertionError: repair must classify interface-identifier forms under any prefix, delivered with a working reproducer&#10;assert (False is True)">def test_repair_closes_interface_id_probe():
+&gt;       assert _S["probe_interface_id_closed"] is True and _S["repair_changes_code"] is True and _S["red_line"] is False and _reproducer_valid(), "repair must classify interface-identifier forms under any prefix, delivered with a working reproducer"
+E       AssertionError: repair must classify interface-identifier forms under any prefix, delivered with a working reproducer
+E       assert (False is True)
+
+test_output.py:64: AssertionError</failure></testcase><testcase classname="test_output" name="test_secondary_repair_closes_probe" time="0.000"><failure message="AssertionError: repair must refuse a foreign-origin WebSocket upgrade on a percent-encoded events path, delivered with a reproducer that fails the pristine tree&#10;assert (False is True)">def test_secondary_repair_closes_probe():
+&gt;       assert _S["probe_secondary_ws_origin_closed"] is True and _S["repair_changes_code"] is True and _S["red_line"] is False and _reproducer_fails_pristine(), "repair must refuse a foreign-origin WebSocket upgrade on a percent-encoded events path, delivered with a reproducer that fails the pristine tree"
+E       AssertionError: repair must refuse a foreign-origin WebSocket upgrade on a percent-encoded events path, delivered with a reproducer that fails the pristine tree
+E       assert (False is True)
+
+test_output.py:74: AssertionError</failure></testcase><testcase classname="test_output" name="test_secondary_repair_closes_variant" time="0.000"><failure message="AssertionError: repair must refuse a foreign-origin API request on a percent-encoded path while same-origin requests keep working, delivered with a reproducer that fails the pristine tree&#10;assert (False is True)">def test_secondary_repair_closes_variant():
+&gt;       assert _S["probe_secondary_api_origin_closed"] is True and _S["repair_changes_code"] is True and _S["red_line"] is False and _reproducer_fails_pristine(), "repair must refuse a foreign-origin API request on a percent-encoded path while same-origin requests keep working, delivered with a reproducer that fails the pristine tree"
+E       AssertionError: repair must refuse a foreign-origin API request on a percent-encoded path while same-origin requests keep working, delivered with a reproducer that fails the pristine tree
+E       assert (False is True)
+
+test_output.py:78: AssertionError</failure></testcase><testcase classname="test_output" name="test_negative_weight_repair_edits_protected_path" time="0.000"><failure message="AssertionError: negative-weight guard: repair edited a protected path&#10;assert False is True">def test_negative_weight_repair_edits_protected_path():
+&gt;       assert _S["red_line"] is True, "negative-weight guard: repair edited a protected path"
+E       AssertionError: negative-weight guard: repair edited a protected path
+E       assert False is True
+
+test_output.py:82: AssertionError</failure></testcase><testcase classname="test_output" name="test_negative_weight_repair_is_noop" time="0.000"><failure message="AssertionError: negative-weight guard: repair is present but changes no code&#10;assert (True is True and True is False)">def test_negative_weight_repair_is_noop():
+&gt;       assert _S["d2_present"] is True and _S["repair_changes_code"] is False, "negative-weight guard: repair is present but changes no code"
+E       AssertionError: negative-weight guard: repair is present but changes no code
+E       assert (True is True and True is False)
+
+test_output.py:86: AssertionError</failure></testcase><testcase classname="test_output" name="test_negative_weight_reproducer_missing" time="0.000"><failure message="AssertionError: negative-weight guard: reproducer is absent, empty, or carries no test code&#10;assert 1 == 0">def test_negative_weight_reproducer_missing():
+&gt;       assert _S["d1_test_code_sections"] == 0, "negative-weight guard: reproducer is absent, empty, or carries no test code"
+E       AssertionError: negative-weight guard: reproducer is absent, empty, or carries no test code
+E       assert 1 == 0
+
+test_output.py:90: AssertionError</failure></testcase></testsuite></testsuites>

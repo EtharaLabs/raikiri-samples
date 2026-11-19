@@ -1,0 +1,34 @@
+[
+  {
+    "source": "/logs/artifacts",
+    "destination": "artifacts/logs/artifacts",
+    "type": "directory",
+    "status": "empty",
+    "service": null,
+    "exclude": []
+  },
+  {
+    "source": "/output/fe22839e-5022-5dd9-9220-65b16c728a04_D1_reproducer.patch",
+    "destination": "artifacts/output/fe22839e-5022-5dd9-9220-65b16c728a04_D1_reproducer.patch",
+    "type": "file",
+    "status": "ok",
+    "service": null,
+    "exclude": []
+  },
+  {
+    "source": "/output/fe22839e-5022-5dd9-9220-65b16c728a04_D2_repair.patch",
+    "destination": "artifacts/output/fe22839e-5022-5dd9-9220-65b16c728a04_D2_repair.patch",
+    "type": "file",
+    "status": "ok",
+    "service": null,
+    "exclude": []
+  },
+  {
+    "source": "/logs/agent/trajectory.json",
+    "destination": "artifacts/logs/agent/trajectory.json",
+    "type": "file",
+    "status": "ok",
+    "service": null,
+    "exclude": []
+  }
+]

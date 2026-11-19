@@ -1,0 +1,51 @@
+{
+    "id": "3ad0587b-3494-4ea7-81ee-3bbaa049f4bb",
+    "started_at": "2026-11-19T07:12:02.409557",
+    "updated_at": "2026-11-19T07:23:02.331093",
+    "finished_at": "2026-11-19T07:23:02.331093",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "openhands-sdk__claude-opus-4-8__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "pytest": 0.3333,
+                        "reward": 0.2564,
+                        "rubric": 0.1795
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "pytest": {
+                        "0.3333": [
+                            "59eebdee-339d-5ebf-ac48-d5658462__iBsgV44"
+                        ]
+                    },
+                    "rubric": {
+                        "0.1795": [
+                            "59eebdee-339d-5ebf-ac48-d5658462__iBsgV44"
+                        ]
+                    },
+                    "reward": {
+                        "0.2564": [
+                            "59eebdee-339d-5ebf-ac48-d5658462__iBsgV44"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 353886,
+        "n_cache_tokens": 316483,
+        "n_output_tokens": 14314,
+        "cost_usd": 0.749829
+    }
+}

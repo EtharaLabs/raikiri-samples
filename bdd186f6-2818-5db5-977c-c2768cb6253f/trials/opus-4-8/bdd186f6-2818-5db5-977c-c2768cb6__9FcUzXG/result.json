@@ -1,0 +1,130 @@
+{
+    "id": "29de110b-da5e-4fca-9918-ca24ab5f1e10",
+    "task_name": "ethara/bdd186f6-2818-5db5-977c-c2768cb6253f",
+    "trial_name": "bdd186f6-2818-5db5-977c-c2768cb6__9FcUzXG",
+    "trial_uri": "file:///home/ec2-user/raikiri/jobs/bdd186f6-opus48-gpt61sol-20261119T060727Z/bdd186f6-2818-5db5-977c-c2768cb6__9FcUzXG",
+    "task_id": {
+        "path": "tasks/bdd186f6-2818-5db5-977c-c2768cb6253f"
+    },
+    "source": null,
+    "task_checksum": "bdf0223106d08e11d2e3d794c8d34a9967207770cb43e9eefa37f63970374719",
+    "config": {
+        "task": {
+            "path": "tasks/bdd186f6-2818-5db5-977c-c2768cb6253f",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "bdd186f6-2818-5db5-977c-c2768cb6__9FcUzXG",
+        "trials_dir": "jobs/bdd186f6-opus48-gpt61sol-20261119T060727Z",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "openhands-sdk",
+            "import_path": null,
+            "model_name": "anthropic/claude-opus-4-8",
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [
+                "172.17.0.1"
+            ],
+            "kwargs": {},
+            "env": {
+                "LLM_BASE_URL": "http://172.17.0.1:8790",
+                "LLM_API_KEY": "4619****7da",
+                "LLM_NUM_RETRIES": "8",
+                "LLM_RETRY_MAX_WAIT": "120",
+                "LLM_TIMEOUT": "1800"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "1b4faea5-d217-4dfd-95e3-ab5eb679796c",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "openhands-sdk",
+        "version": "1.58.1",
+        "model_info": {
+            "name": "claude-opus-4-8",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 3264329,
+        "n_cache_tokens": 2851285,
+        "n_output_tokens": 44657,
+        "cost_usd": 5.1234762499999995,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "pytest": 0.1698,
+            "rubric": 0.12,
+            "reward": 0.1449
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-11-19T06:07:30.791941Z",
+    "finished_at": "2026-11-19T07:35:56.770475Z",
+    "environment_setup": {
+        "started_at": "2026-11-19T06:07:31.406089Z",
+        "finished_at": "2026-11-19T06:07:42.769784Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-11-19T06:07:42.769835Z",
+        "finished_at": "2026-11-19T06:08:00.268000Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-11-19T06:08:00.268119Z",
+        "finished_at": "2026-11-19T06:52:55.963878Z"
+    },
+    "verifier": {
+        "started_at": "2026-11-19T06:53:08.609659Z",
+        "finished_at": "2026-11-19T07:35:56.770459Z"
+    },
+    "step_results": null
+}

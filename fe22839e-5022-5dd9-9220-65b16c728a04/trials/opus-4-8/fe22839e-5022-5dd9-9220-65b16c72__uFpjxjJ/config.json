@@ -1,0 +1,22 @@
+{
+    "task": {
+        "path": "tasks/fe22839e-5022-5dd9-9220-65b16c728a04"
+    },
+    "trial_name": "fe22839e-5022-5dd9-9220-65b16c72__uFpjxjJ",
+    "trials_dir": "jobs/fe22839e-opus48-gpt61sol-20261119T075759Z",
+    "agent": {
+        "name": "openhands-sdk",
+        "model_name": "anthropic/claude-opus-4-8",
+        "extra_allowed_hosts": [
+            "172.17.0.1"
+        ],
+        "env": {
+            "LLM_BASE_URL": "http://172.17.0.1:8790",
+            "LLM_API_KEY": "4619****7da",
+            "LLM_NUM_RETRIES": "8",
+            "LLM_RETRY_MAX_WAIT": "120",
+            "LLM_TIMEOUT": "1800"
+        }
+    },
+    "job_id": "157a46a9-8373-432b-a310-91d5ac46c399"
+}

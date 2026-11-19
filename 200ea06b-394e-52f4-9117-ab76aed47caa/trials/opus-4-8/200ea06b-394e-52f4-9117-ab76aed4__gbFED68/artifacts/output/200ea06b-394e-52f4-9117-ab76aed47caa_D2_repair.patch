@@ -1,0 +1,16 @@
+diff --git a/lib/validation.js b/lib/validation.js
+--- a/lib/validation.js
++++ b/lib/validation.js
+@@ -314,6 +314,12 @@
+ 
+   function answer (ret) {
+     if (ret === false) return validatorFunction.errors
++    // Ajv validators (identified by `schemaEnv`) return the validated data on
++    // async success and mutate `parentData` in place. The `{ value }`/`{ error }`
++    // result contract only applies to custom validators, so it must not be
++    // applied to the resolved data of an Ajv validator — otherwise ordinary
++    // property names such as `value` or `error` would be misinterpreted.
++    if (validatorFunction?.schemaEnv) return false
+     if (ret && ret.error) return ret.error
+     if (ret && typeof ret === 'object' && 'value' in ret) request[paramName] = ret.value
+     return false

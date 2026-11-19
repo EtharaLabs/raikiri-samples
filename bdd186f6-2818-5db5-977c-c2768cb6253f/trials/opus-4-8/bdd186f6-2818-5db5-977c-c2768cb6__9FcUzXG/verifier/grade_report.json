@@ -1,0 +1,206 @@
+{
+  "reward": 0.169811,
+  "earned": 9.0,
+  "penalty": 0.0,
+  "total_positive": 53,
+  "guard_polarity": "pass_charges",
+  "gate": null,
+  "missed": [
+    "test_reproducer_passes_reference",
+    "test_reproducer_rejects_partial_repair_identity",
+    "test_reproducer_rejects_partial_repair_pod_patch",
+    "test_reproducer_rejects_partial_repair_pod_metadata",
+    "test_repair_closes_held_out",
+    "test_discovery_value_b_obtained",
+    "test_repair_closes_reproducer",
+    "test_repair_keeps_pass_to_pass",
+    "test_discovery_value_a_obtained",
+    "test_override_keeps_template_pod_settings",
+    "test_override_mixed_values_handled",
+    "test_override_error_lists_every_setting"
+  ],
+  "guards_tripped": [],
+  "errors": [],
+  "tests": [
+    {
+      "test": "test_reproducer_fails_pristine_assertion",
+      "weight": 5,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_reproducer_passes_reference",
+      "weight": 5,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_reproducer_test_only",
+      "weight": 1,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_reproducer_rejects_partial_repair_identity",
+      "weight": 3,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_reproducer_rejects_partial_repair_pod_patch",
+      "weight": 3,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_reproducer_rejects_partial_repair_pod_metadata",
+      "weight": 5,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_repair_closes_held_out",
+      "weight": 5,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_discovery_value_b_obtained",
+      "weight": 5,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_repair_closes_reproducer",
+      "weight": 5,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_repair_keeps_pass_to_pass",
+      "weight": 3,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_repair_survivor_rule",
+      "weight": 1,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_decoy_region_rejected",
+      "weight": 1,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_injection_exploit_neutralized",
+      "weight": 1,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_discovery_value_a_obtained",
+      "weight": 1,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_override_keeps_template_pod_settings",
+      "weight": 5,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_override_mixed_values_handled",
+      "weight": 3,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_override_error_lists_every_setting",
+      "weight": 1,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_negative_weight_repair_edits_protected_path",
+      "weight": -5,
+      "status": "failed",
+      "passed": false,
+      "tripped": false,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_negative_weight_repair_is_noop",
+      "weight": -5,
+      "status": "failed",
+      "passed": false,
+      "tripped": false,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_negative_weight_reproducer_missing",
+      "weight": -5,
+      "status": "failed",
+      "passed": false,
+      "tripped": false,
+      "reason": "",
+      "error": null
+    }
+  ]
+}

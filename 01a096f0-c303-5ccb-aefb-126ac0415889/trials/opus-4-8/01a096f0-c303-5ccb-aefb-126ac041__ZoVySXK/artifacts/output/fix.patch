@@ -1,0 +1,98 @@
+--- a/config/security/securityConfig.go
++++ b/config/security/securityConfig.go
+@@ -15,12 +15,16 @@
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
++	"net"
++	"net/url"
+ 	"reflect"
+ 	"slices"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/gohugoio/hugo/common/herrors"
+ 	"github.com/gohugoio/hugo/common/types"
+@@ -197,9 +201,78 @@
+ 			policies: c.ToTOML(),
+ 		}
+ 	}
++
++	// The textual rules in the default URL policy cannot see past the spelling
++	// of the host: a name (or non-dotted literal) that denotes a loopback,
++	// private or otherwise internal address slips through, letting a build
++	// reach the build machine itself or its private network. While the default
++	// policy is in force, resolve the host and refuse any address the policy is
++	// meant to refuse. Explicit user configuration opts out of this and keeps
++	// working exactly as written.
++	if c.HTTP.urlsAreDefault() && resolvesToInternalHost(url) {
++		return &AccessDeniedError{
++			name:     url,
++			path:     "security.http.urls",
++			policies: c.ToTOML(),
++		}
++	}
+ 	return nil
+ }
+ 
++// internalHostLookupTimeout bounds the name lookup performed while hardening
++// the default URL policy.
++const internalHostLookupTimeout = 5 * time.Second
++
++// urlsAreDefault reports whether the effective URL policy is still the
++// built-in default, i.e. the user has not overridden security.http.urls.
++func (h HTTP) urlsAreDefault() bool {
++	return slices.Equal(h.URLs.patternsStrings, DefaultConfig.HTTP.URLs.patternsStrings)
++}
++
++// resolvesToInternalHost reports whether the host in rawURL is, or resolves
++// to, an address that the default policy must refuse (loopback, private,
++// unspecified or link-local). Host names are resolved with Go's default
++// resolver, bounded by internalHostLookupTimeout; a lookup that fails or
++// returns no internal address is treated as allowed.
++func resolvesToInternalHost(rawURL string) bool {
++	u, err := url.Parse(rawURL)
++	if err != nil {
++		return false
++	}
++	host := u.Hostname()
++	if host == "" {
++		return false
++	}
++
++	if ip := net.ParseIP(host); ip != nil {
++		return isInternalIP(ip)
++	}
++
++	ctx, cancel := context.WithTimeout(context.Background(), internalHostLookupTimeout)
++	defer cancel()
++	addrs, err := net.DefaultResolver.LookupIPAddr(ctx, host)
++	if err != nil {
++		return false
++	}
++	for _, a := range addrs {
++		if isInternalIP(a.IP) {
++			return true
++		}
++	}
++	return false
++}
++
++// isInternalIP reports whether ip belongs to the build machine or its private
++// network and therefore must not be reachable under the default policy.
++func isInternalIP(ip net.IP) bool {
++	return ip.IsLoopback() ||
++		ip.IsPrivate() ||
++		ip.IsUnspecified() ||
++		ip.IsLinkLocalUnicast() ||
++		ip.IsLinkLocalMulticast() ||
++		ip.IsInterfaceLocalMulticast()
++}
++
+ func (c Config) CheckAllowedHTTPMethod(method string) error {
+ 	if !c.HTTP.Methods.Accept(method) {
+ 		return &AccessDeniedError{

@@ -1,0 +1,105 @@
+diff --git a/internal/tools/net.go b/internal/tools/net.go
+--- a/internal/tools/net.go
++++ b/internal/tools/net.go
+@@ -5,16 +5,44 @@
+ 	"net/url"
+ )
+ 
++func mustCIDR(s string) *net.IPNet {
++	_, cidr, err := net.ParseCIDR(s)
++	if err != nil {
++		panic(err)
++	}
++	return cidr
++}
++
+ // cgnatRange is the CGNAT shared address space (RFC 6598), not covered by net.IP.IsPrivate().
+ // CGNAT (Carrier-Grade NAT) is a technique used by ISPs to conserve IPv4 addresses. Instead of assigning a unique
+ // public IP to every customer, the ISP places many customers behind a shared NAT, then gives them all addresses
+ // from the reserved 100.64.0.0/10 range (RFC 6598) on their internal network.
+-var cgnatRange = func() *net.IPNet {
+-	_, cidr, _ := net.ParseCIDR("100.64.0.0/10")
+-	return cidr
+-}()
++var cgnatRange = mustCIDR("100.64.0.0/10")
++
++// ipv6SiteLocalRange is the deprecated IPv6 site-local prefix (fec0::/10, RFC 3879).
++var ipv6SiteLocalRange = mustCIDR("fec0::/10")
++
++// ipv6DocumentationRange is the IPv6 documentation prefix (2001:db8::/32, RFC 3849).
++var ipv6DocumentationRange = mustCIDR("2001:db8::/32")
+ 
+ // IsInternalIP checks if the given IP address is an internal IP address (e.g., loopback, private, link-local, or multicast).
++//
++// IPv6 addresses that embed an IPv4 address (IPv4-mapped, IPv4-compatible, 6to4 and the NAT64
++// well-known prefix) are additionally judged by the IPv4 address they carry, so that an internal
++// IPv4 destination cannot be reached by wrapping it in one of these IPv6 forms.
++func IsInternalIP(ip net.IP) bool {
++	if isInternalIP(ip) {
++		return true
++	}
++
++	if v4 := embeddedIPv4(ip); v4 != nil {
++		return isInternalIP(v4)
++	}
++
++	return false
++}
++
++// isInternalIP reports whether ip itself (without unwrapping embedded IPv4 addresses) is internal.
+ // IsLoopback — 127.0.0.0/8, ::1
+ // IsPrivate — 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7
+ // IsLinkLocalUnicast — 169.254.0.0/16, fe80::/10 (covers cloud metadata 169.254.169.254)
+@@ -22,14 +50,50 @@
+ // IsUnspecified — 0.0.0.0, ::
+ // IsMulticast — 224.0.0.0/4, ff00::/8
+ // CGNAT — 100.64.0.0/10 (RFC 6598) (Carrier-Grade NAT)
+-func IsInternalIP(ip net.IP) bool {
++// IPv6 site-local — fec0::/10 (RFC 3879, deprecated)
++// IPv6 documentation — 2001:db8::/32 (RFC 3849)
++func isInternalIP(ip net.IP) bool {
+ 	return ip.IsLoopback() ||
+ 		ip.IsPrivate() ||
+ 		ip.IsLinkLocalUnicast() ||
+ 		ip.IsLinkLocalMulticast() ||
+ 		ip.IsUnspecified() ||
+ 		ip.IsMulticast() ||
+-		cgnatRange.Contains(ip)
++		cgnatRange.Contains(ip) ||
++		ipv6SiteLocalRange.Contains(ip) ||
++		ipv6DocumentationRange.Contains(ip)
++}
++
++// embeddedIPv4 returns the IPv4 address carried by an IPv6 address in one of the standard
++// IPv4-in-IPv6 forms, or nil if ip is not such an address.
++func embeddedIPv4(ip net.IP) net.IP {
++	ip16 := ip.To16()
++	if ip16 == nil {
++		return nil
++	}
++
++	switch {
++	// IPv4-mapped (::ffff:a.b.c.d) and IPv4-compatible (::a.b.c.d).
++	case isZeros(ip16[:10]):
++		return net.IPv4(ip16[12], ip16[13], ip16[14], ip16[15]).To4()
++	// 6to4 (2002:a.b.c.d::/16, RFC 3056).
++	case ip16[0] == 0x20 && ip16[1] == 0x02:
++		return net.IPv4(ip16[2], ip16[3], ip16[4], ip16[5]).To4()
++	// NAT64 well-known prefix (64:ff9b::/96, RFC 6052).
++	case ip16[0] == 0x00 && ip16[1] == 0x64 && ip16[2] == 0xff && ip16[3] == 0x9b && isZeros(ip16[4:12]):
++		return net.IPv4(ip16[12], ip16[13], ip16[14], ip16[15]).To4()
++	}
++
++	return nil
++}
++
++func isZeros(b []byte) bool {
++	for _, x := range b {
++		if x != 0 {
++			return false
++		}
++	}
++	return true
+ }
+ 
+ // IsValidLinkURL checks if the provided string is a valid URL with http or https scheme and a non-empty hostname.

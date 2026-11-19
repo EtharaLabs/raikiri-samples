@@ -1,0 +1,25 @@
+{
+    "job_name": "01a096f0-opus48-gpt61sol-20261119T063856Z",
+    "n_concurrent_trials": 1,
+    "agents": [
+        {
+            "name": "openhands-sdk",
+            "model_name": "anthropic/claude-opus-4-8",
+            "extra_allowed_hosts": [
+                "172.17.0.1"
+            ],
+            "env": {
+                "LLM_BASE_URL": "http://172.17.0.1:8790",
+                "LLM_API_KEY": "4619****7da",
+                "LLM_NUM_RETRIES": "8",
+                "LLM_RETRY_MAX_WAIT": "120",
+                "LLM_TIMEOUT": "1800"
+            }
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks/01a096f0-c303-5ccb-aefb-126ac0415889"
+        }
+    ]
+}

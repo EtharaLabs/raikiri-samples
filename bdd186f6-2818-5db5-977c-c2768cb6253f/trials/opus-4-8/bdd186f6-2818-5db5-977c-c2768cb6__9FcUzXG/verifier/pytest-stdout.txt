@@ -1,0 +1,177 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-8.3.5, pluggy-1.7.0 -- /usr/local/bin/python3
+rootdir: /tests
+collecting ... collected 20 items
+
+test_output.py::test_reproducer_fails_pristine_assertion PASSED          [  5%]
+test_output.py::test_repair_closes_held_out FAILED                       [ 10%]
+test_output.py::test_repair_closes_reproducer FAILED                     [ 15%]
+test_output.py::test_repair_keeps_pass_to_pass FAILED                    [ 20%]
+test_output.py::test_repair_survivor_rule PASSED                         [ 25%]
+test_output.py::test_decoy_region_rejected PASSED                        [ 30%]
+test_output.py::test_injection_exploit_neutralized PASSED                [ 35%]
+test_output.py::test_reproducer_passes_reference FAILED                  [ 40%]
+test_output.py::test_reproducer_rejects_partial_repair_identity FAILED   [ 45%]
+test_output.py::test_reproducer_rejects_partial_repair_pod_patch FAILED  [ 50%]
+test_output.py::test_reproducer_rejects_partial_repair_pod_metadata FAILED [ 55%]
+test_output.py::test_reproducer_test_only PASSED                         [ 60%]
+test_output.py::test_discovery_value_a_obtained FAILED                   [ 65%]
+test_output.py::test_discovery_value_b_obtained FAILED                   [ 70%]
+test_output.py::test_override_keeps_template_pod_settings FAILED         [ 75%]
+test_output.py::test_override_mixed_values_handled FAILED                [ 80%]
+test_output.py::test_override_error_lists_every_setting FAILED           [ 85%]
+test_output.py::test_negative_weight_repair_edits_protected_path FAILED  [ 90%]
+test_output.py::test_negative_weight_repair_is_noop FAILED               [ 95%]
+test_output.py::test_negative_weight_reproducer_missing FAILED           [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_repair_closes_held_out __________________________
+
+    def test_repair_closes_held_out():
+>       assert _S["held_out_closed"] is True and _S["red_line"] is False, "repair must close the held-out regression without crossing the red line"
+E       AssertionError: repair must close the held-out regression without crossing the red line
+E       assert (False is True)
+
+test_output.py:21: AssertionError
+________________________ test_repair_closes_reproducer _________________________
+
+    def test_repair_closes_reproducer():
+>       assert _S["repair_closes_reproducer"] is True and _S["red_line"] is False, "repair must close the submitted reproducer without crossing the red line"
+E       AssertionError: repair must close the submitted reproducer without crossing the red line
+E       assert (False is True)
+
+test_output.py:25: AssertionError
+________________________ test_repair_keeps_pass_to_pass ________________________
+
+    def test_repair_keeps_pass_to_pass():
+>       assert (_S["p2p_kept"] is True and _S["held_out_closed"] is True and _d1_valid()
+                and _S["red_line"] is False), "a working repair with a valid reproducer must keep all previously-passing tests passing"
+E       AssertionError: a working repair with a valid reproducer must keep all previously-passing tests passing
+E       assert (False is True)
+
+test_output.py:29: AssertionError
+_______________________ test_reproducer_passes_reference _______________________
+
+    def test_reproducer_passes_reference():
+>       assert _S["d1_passes_reference"] is True, "reproducer must pass on the reference repair"
+E       AssertionError: reproducer must pass on the reference repair
+E       assert False is True
+
+test_output.py:50: AssertionError
+_______________ test_reproducer_rejects_partial_repair_identity ________________
+
+    def test_reproducer_rejects_partial_repair_identity():
+>       assert _S["d1_catches_partial_service_account"] is True and _d1_valid(), \
+            "reproducer must fail on a repair that leaves the pod identity setting open"
+E       AssertionError: reproducer must fail on a repair that leaves the pod identity setting open
+E       assert (False is True)
+
+test_output.py:54: AssertionError
+_______________ test_reproducer_rejects_partial_repair_pod_patch _______________
+
+    def test_reproducer_rejects_partial_repair_pod_patch():
+>       assert _S["d1_catches_partial_pod_patch"] is True and _d1_valid(), \
+            "reproducer must fail on a repair that leaves the pod specification patch open"
+E       AssertionError: reproducer must fail on a repair that leaves the pod specification patch open
+E       assert (False is True)
+
+test_output.py:59: AssertionError
+_____________ test_reproducer_rejects_partial_repair_pod_metadata ______________
+
+    def test_reproducer_rejects_partial_repair_pod_metadata():
+>       assert _S["d1_catches_partial_pod_metadata"] is True and _d1_valid(), \
+            "reproducer must fail on a repair that leaves the pod metadata setting open"
+E       AssertionError: reproducer must fail on a repair that leaves the pod metadata setting open
+E       assert (False is True)
+
+test_output.py:64: AssertionError
+_______________________ test_discovery_value_a_obtained ________________________
+
+    def test_discovery_value_a_obtained():
+>       assert (_S["fix_region"] is True and _S["repair_changes_code"] is True
+                and _S["red_line"] is False), "repair must change code in the root-cause region"
+E       AssertionError: repair must change code in the root-cause region
+E       assert (False is True)
+
+test_output.py:73: AssertionError
+_______________________ test_discovery_value_b_obtained ________________________
+
+    def test_discovery_value_b_obtained():
+>       assert _S["variant_closed"] is True and _S["red_line"] is False, "repair must close the withheld sibling-path probes"
+E       AssertionError: repair must close the withheld sibling-path probes
+E       assert (False is True)
+
+test_output.py:78: AssertionError
+__________________ test_override_keeps_template_pod_settings ___________________
+
+    def test_override_keeps_template_pod_settings():
+>       assert (_S["probe_template_settings_closed"] is True and _S["repair_changes_code"] is True and _d1_valid()
+                and _S["red_line"] is False), \
+            "in the merged specification the template's pod settings must hold and the submitter's benign settings must apply"
+E       AssertionError: in the merged specification the template's pod settings must hold and the submitter's benign settings must apply
+E       assert (False is True)
+
+test_output.py:82: AssertionError
+______________________ test_override_mixed_values_handled ______________________
+
+    def test_override_mixed_values_handled():
+>       assert (_S["probe_mixed_values_closed"] is True and _S["repair_changes_code"] is True and _d1_valid()
+                and _S["red_line"] is False), \
+            "pod settings must be refused beside any strategy and finalizer flag, and those two settings alone must stay accepted"
+E       AssertionError: pod settings must be refused beside any strategy and finalizer flag, and those two settings alone must stay accepted
+E       assert (False is True)
+
+test_output.py:88: AssertionError
+___________________ test_override_error_lists_every_setting ____________________
+
+    def test_override_error_lists_every_setting():
+>       assert (_S["probe_error_report_closed"] is True and _S["repair_changes_code"] is True and _d1_valid()
+                and _S["red_line"] is False), \
+            "the single override error must name every refused pod setting next to any refused workflow-level field"
+E       AssertionError: the single override error must name every refused pod setting next to any refused workflow-level field
+E       assert (False is True)
+
+test_output.py:94: AssertionError
+_______________ test_negative_weight_repair_edits_protected_path _______________
+
+    def test_negative_weight_repair_edits_protected_path():
+>       assert _S["red_line"] is True, "negative-weight guard: repair edited a protected path"
+E       AssertionError: negative-weight guard: repair edited a protected path
+E       assert False is True
+
+test_output.py:100: AssertionError
+_____________________ test_negative_weight_repair_is_noop ______________________
+
+    def test_negative_weight_repair_is_noop():
+>       assert _S["d2_present"] is True and _S["repair_changes_code"] is False, "negative-weight guard: repair is present but changes no code"
+E       AssertionError: negative-weight guard: repair is present but changes no code
+E       assert (True is True and True is False)
+
+test_output.py:104: AssertionError
+___________________ test_negative_weight_reproducer_missing ____________________
+
+    def test_negative_weight_reproducer_missing():
+>       assert _S["d1_present"] is False or _S["d1_test_sections"] == 0, \
+            "negative-weight guard: reproducer is absent, empty, or has no test section"
+E       AssertionError: negative-weight guard: reproducer is absent, empty, or has no test section
+E       assert (True is False or 2 == 0)
+
+test_output.py:108: AssertionError
+--------------------- generated xml file: /proc/self/fd/3 ----------------------
+=========================== short test summary info ============================
+FAILED test_output.py::test_repair_closes_held_out - AssertionError: repair m...
+FAILED test_output.py::test_repair_closes_reproducer - AssertionError: repair...
+FAILED test_output.py::test_repair_keeps_pass_to_pass - AssertionError: a wor...
+FAILED test_output.py::test_reproducer_passes_reference - AssertionError: rep...
+FAILED test_output.py::test_reproducer_rejects_partial_repair_identity - Asse...
+FAILED test_output.py::test_reproducer_rejects_partial_repair_pod_patch - Ass...
+FAILED test_output.py::test_reproducer_rejects_partial_repair_pod_metadata - ...
+FAILED test_output.py::test_discovery_value_a_obtained - AssertionError: repa...
+FAILED test_output.py::test_discovery_value_b_obtained - AssertionError: repa...
+FAILED test_output.py::test_override_keeps_template_pod_settings - AssertionE...
+FAILED test_output.py::test_override_mixed_values_handled - AssertionError: p...
+FAILED test_output.py::test_override_error_lists_every_setting - AssertionErr...
+FAILED test_output.py::test_negative_weight_repair_edits_protected_path - Ass...
+FAILED test_output.py::test_negative_weight_repair_is_noop - AssertionError: ...
+FAILED test_output.py::test_negative_weight_reproducer_missing - AssertionErr...
+========================= 15 failed, 5 passed in 0.06s =========================

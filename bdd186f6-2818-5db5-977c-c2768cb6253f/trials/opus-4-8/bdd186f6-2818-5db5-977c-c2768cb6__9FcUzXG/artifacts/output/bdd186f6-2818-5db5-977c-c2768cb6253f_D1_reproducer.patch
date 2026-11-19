@@ -1,0 +1,72 @@
+diff --git a/workflow/controller/operator_test.go b/workflow/controller/operator_test.go
+--- a/workflow/controller/operator_test.go
++++ b/workflow/controller/operator_test.go
+@@ -5829,6 +5829,57 @@
+ 	})
+ }
+ 
++// TestReferenceModeBlocksArtifactGCOverrides asserts that, in templateReferencing
++// Strict/Secure mode, a submitter using workflowTemplateRef cannot decide the
++// identity (service account) or pod configuration (pod labels, annotations and
++// podSpecPatch) of the artifact GC pods the controller launches for the workflow.
++// These settings live under spec.artifactGC and flow into the artifact GC pods,
++// so they must be rejected just like any other disallowed pod-affecting field.
++func TestReferenceModeBlocksArtifactGCOverrides(t *testing.T) {
++	wf := wfv1.MustUnmarshalWorkflow("@testdata/workflow-template-ref.yaml")
++	wfTmpl := wfv1.MustUnmarshalWorkflowTemplate("@testdata/workflow-template-submittable.yaml")
++
++	// Each case sets a single artifactGC pod override. Every one of them must be
++	// refused on its own, so that a partial repair leaving any of them open fails.
++	cases := map[string]func(gc *wfv1.WorkflowLevelArtifactGC){
++		"ServiceAccountName": func(gc *wfv1.WorkflowLevelArtifactGC) {
++			gc.ServiceAccountName = "privileged-sa"
++		},
++		"PodMetadata labels": func(gc *wfv1.WorkflowLevelArtifactGC) {
++			gc.PodMetadata = &wfv1.Metadata{Labels: map[string]string{"injected": "true"}}
++		},
++		"PodMetadata annotations": func(gc *wfv1.WorkflowLevelArtifactGC) {
++			gc.PodMetadata = &wfv1.Metadata{Annotations: map[string]string{"injected": "true"}}
++		},
++		"PodSpecPatch": func(gc *wfv1.WorkflowLevelArtifactGC) {
++			gc.PodSpecPatch = `{"containers":[{"name":"main","securityContext":{"privileged":true}}]}`
++		},
++	}
++
++	for _, mode := range []config.TemplateReferencing{config.TemplateReferencingStrict, config.TemplateReferencingSecure} {
++		for name, mutate := range cases {
++			t.Run(string(mode)+"/"+name, func(t *testing.T) {
++				wfCopy := wf.DeepCopy()
++				wfCopy.Spec.ArtifactGC = &wfv1.WorkflowLevelArtifactGC{}
++				mutate(wfCopy.Spec.ArtifactGC)
++
++				cancel, controller := newController(logging.TestContext(t.Context()), wfCopy, wfTmpl)
++				defer cancel()
++
++				ctx := logging.TestContext(t.Context())
++				controller.Config.WorkflowRestrictions = &config.WorkflowRestrictions{
++					TemplateReferencing: mode,
++				}
++				woc := newWorkflowOperationCtx(ctx, wfCopy, controller)
++				woc.operate(ctx)
++				assert.Equal(t, wfv1.WorkflowError, woc.wf.Status.Phase)
++				assert.Contains(t, woc.wf.Status.Message, "ArtifactGC")
++				assert.Contains(t, woc.wf.Status.Message, "not permitted")
++			})
++		}
++	}
++}
++
+ var workflowStatusMetric = `
+ metadata:
+   name: retry-to-completion-rngcr
+diff --git a/workflow/util/merge_test.go b/workflow/util/merge_test.go
+--- a/workflow/util/merge_test.go
++++ b/workflow/util/merge_test.go
+@@ -584,6 +584,7 @@
+ 	"RetryStrategy":                true,
+ 	"PodMetadata":                  true,
+ 	"Hooks":                        true,
++	"ArtifactGC":                   true,
+ }
+ 
+ func TestValidateUserOverrides_AllowedFields(t *testing.T) {

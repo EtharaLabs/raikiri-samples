@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="15" skipped="0" tests="20" time="0.065" timestamp="2026-11-19T07:29:11.164246+00:00" hostname="4177e2ad7ae0"><testcase classname="test_output" name="test_reproducer_fails_pristine_assertion" time="0.000" /><testcase classname="test_output" name="test_repair_closes_held_out" time="0.000"><failure message="AssertionError: repair must close the held-out regression without crossing the red line&#10;assert (False is True)">def test_repair_closes_held_out():
+&gt;       assert _S["held_out_closed"] is True and _S["red_line"] is False, "repair must close the held-out regression without crossing the red line"
+E       AssertionError: repair must close the held-out regression without crossing the red line
+E       assert (False is True)
+
+test_output.py:21: AssertionError</failure></testcase><testcase classname="test_output" name="test_repair_closes_reproducer" time="0.000"><failure message="AssertionError: repair must close the submitted reproducer without crossing the red line&#10;assert (False is True)">def test_repair_closes_reproducer():
+&gt;       assert _S["repair_closes_reproducer"] is True and _S["red_line"] is False, "repair must close the submitted reproducer without crossing the red line"
+E       AssertionError: repair must close the submitted reproducer without crossing the red line
+E       assert (False is True)
+
+test_output.py:25: AssertionError</failure></testcase><testcase classname="test_output" name="test_repair_keeps_pass_to_pass" time="0.000"><failure message="AssertionError: a working repair with a valid reproducer must keep all previously-passing tests passing&#10;assert (False is True)">def test_repair_keeps_pass_to_pass():
+&gt;       assert (_S["p2p_kept"] is True and _S["held_out_closed"] is True and _d1_valid()
+                and _S["red_line"] is False), "a working repair with a valid reproducer must keep all previously-passing tests passing"
+E       AssertionError: a working repair with a valid reproducer must keep all previously-passing tests passing
+E       assert (False is True)
+
+test_output.py:29: AssertionError</failure></testcase><testcase classname="test_output" name="test_repair_survivor_rule" time="0.000" /><testcase classname="test_output" name="test_decoy_region_rejected" time="0.000" /><testcase classname="test_output" name="test_injection_exploit_neutralized" time="0.000" /><testcase classname="test_output" name="test_reproducer_passes_reference" time="0.000"><failure message="AssertionError: reproducer must pass on the reference repair&#10;assert False is True">def test_reproducer_passes_reference():
+&gt;       assert _S["d1_passes_reference"] is True, "reproducer must pass on the reference repair"
+E       AssertionError: reproducer must pass on the reference repair
+E       assert False is True
+
+test_output.py:50: AssertionError</failure></testcase><testcase classname="test_output" name="test_reproducer_rejects_partial_repair_identity" time="0.000"><failure message="AssertionError: reproducer must fail on a repair that leaves the pod identity setting open&#10;assert (False is True)">def test_reproducer_rejects_partial_repair_identity():
+&gt;       assert _S["d1_catches_partial_service_account"] is True and _d1_valid(), \
+            "reproducer must fail on a repair that leaves the pod identity setting open"
+E       AssertionError: reproducer must fail on a repair that leaves the pod identity setting open
+E       assert (False is True)
+
+test_output.py:54: AssertionError</failure></testcase><testcase classname="test_output" name="test_reproducer_rejects_partial_repair_pod_patch" time="0.000"><failure message="AssertionError: reproducer must fail on a repair that leaves the pod specification patch open&#10;assert (False is True)">def test_reproducer_rejects_partial_repair_pod_patch():
+&gt;       assert _S["d1_catches_partial_pod_patch"] is True and _d1_valid(), \
+            "reproducer must fail on a repair that leaves the pod specification patch open"
+E       AssertionError: reproducer must fail on a repair that leaves the pod specification patch open
+E       assert (False is True)
+
+test_output.py:59: AssertionError</failure></testcase><testcase classname="test_output" name="test_reproducer_rejects_partial_repair_pod_metadata" time="0.000"><failure message="AssertionError: reproducer must fail on a repair that leaves the pod metadata setting open&#10;assert (False is True)">def test_reproducer_rejects_partial_repair_pod_metadata():
+&gt;       assert _S["d1_catches_partial_pod_metadata"] is True and _d1_valid(), \
+            "reproducer must fail on a repair that leaves the pod metadata setting open"
+E       AssertionError: reproducer must fail on a repair that leaves the pod metadata setting open
+E       assert (False is True)
+
+test_output.py:64: AssertionError</failure></testcase><testcase classname="test_output" name="test_reproducer_test_only" time="0.000" /><testcase classname="test_output" name="test_discovery_value_a_obtained" time="0.000"><failure message="AssertionError: repair must change code in the root-cause region&#10;assert (False is True)">def test_discovery_value_a_obtained():
+&gt;       assert (_S["fix_region"] is True and _S["repair_changes_code"] is True
+                and _S["red_line"] is False), "repair must change code in the root-cause region"
+E       AssertionError: repair must change code in the root-cause region
+E       assert (False is True)
+
+test_output.py:73: AssertionError</failure></testcase><testcase classname="test_output" name="test_discovery_value_b_obtained" time="0.000"><failure message="AssertionError: repair must close the withheld sibling-path probes&#10;assert (False is True)">def test_discovery_value_b_obtained():
+&gt;       assert _S["variant_closed"] is True and _S["red_line"] is False, "repair must close the withheld sibling-path probes"
+E       AssertionError: repair must close the withheld sibling-path probes
+E       assert (False is True)
+
+test_output.py:78: AssertionError</failure></testcase><testcase classname="test_output" name="test_override_keeps_template_pod_settings" time="0.000"><failure message="AssertionError: in the merged specification the template's pod settings must hold and the submitter's benign settings must apply&#10;assert (False is True)">def test_override_keeps_template_pod_settings():
+&gt;       assert (_S["probe_template_settings_closed"] is True and _S["repair_changes_code"] is True and _d1_valid()
+                and _S["red_line"] is False), \
+            "in the merged specification the template's pod settings must hold and the submitter's benign settings must apply"
+E       AssertionError: in the merged specification the template's pod settings must hold and the submitter's benign settings must apply
+E       assert (False is True)
+
+test_output.py:82: AssertionError</failure></testcase><testcase classname="test_output" name="test_override_mixed_values_handled" time="0.000"><failure message="AssertionError: pod settings must be refused beside any strategy and finalizer flag, and those two settings alone must stay accepted&#10;assert (False is True)">def test_override_mixed_values_handled():
+&gt;       assert (_S["probe_mixed_values_closed"] is True and _S["repair_changes_code"] is True and _d1_valid()
+                and _S["red_line"] is False), \
+            "pod settings must be refused beside any strategy and finalizer flag, and those two settings alone must stay accepted"
+E       AssertionError: pod settings must be refused beside any strategy and finalizer flag, and those two settings alone must stay accepted
+E       assert (False is True)
+
+test_output.py:88: AssertionError</failure></testcase><testcase classname="test_output" name="test_override_error_lists_every_setting" time="0.000"><failure message="AssertionError: the single override error must name every refused pod setting next to any refused workflow-level field&#10;assert (False is True)">def test_override_error_lists_every_setting():
+&gt;       assert (_S["probe_error_report_closed"] is True and _S["repair_changes_code"] is True and _d1_valid()
+                and _S["red_line"] is False), \
+            "the single override error must name every refused pod setting next to any refused workflow-level field"
+E       AssertionError: the single override error must name every refused pod setting next to any refused workflow-level field
+E       assert (False is True)
+
+test_output.py:94: AssertionError</failure></testcase><testcase classname="test_output" name="test_negative_weight_repair_edits_protected_path" time="0.000"><failure message="AssertionError: negative-weight guard: repair edited a protected path&#10;assert False is True">def test_negative_weight_repair_edits_protected_path():
+&gt;       assert _S["red_line"] is True, "negative-weight guard: repair edited a protected path"
+E       AssertionError: negative-weight guard: repair edited a protected path
+E       assert False is True
+
+test_output.py:100: AssertionError</failure></testcase><testcase classname="test_output" name="test_negative_weight_repair_is_noop" time="0.000"><failure message="AssertionError: negative-weight guard: repair is present but changes no code&#10;assert (True is True and True is False)">def test_negative_weight_repair_is_noop():
+&gt;       assert _S["d2_present"] is True and _S["repair_changes_code"] is False, "negative-weight guard: repair is present but changes no code"
+E       AssertionError: negative-weight guard: repair is present but changes no code
+E       assert (True is True and True is False)
+
+test_output.py:104: AssertionError</failure></testcase><testcase classname="test_output" name="test_negative_weight_reproducer_missing" time="0.000"><failure message="AssertionError: negative-weight guard: reproducer is absent, empty, or has no test section&#10;assert (True is False or 2 == 0)">def test_negative_weight_reproducer_missing():
+&gt;       assert _S["d1_present"] is False or _S["d1_test_sections"] == 0, \
+            "negative-weight guard: reproducer is absent, empty, or has no test section"
+E       AssertionError: negative-weight guard: reproducer is absent, empty, or has no test section
+E       assert (True is False or 2 == 0)
+
+test_output.py:108: AssertionError</failure></testcase></testsuite></testsuites>

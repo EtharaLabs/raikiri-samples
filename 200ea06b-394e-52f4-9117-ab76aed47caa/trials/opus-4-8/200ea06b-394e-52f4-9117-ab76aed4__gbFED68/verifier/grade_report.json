@@ -1,0 +1,180 @@
+{
+  "reward": 0.627907,
+  "earned": 27.0,
+  "penalty": 0.0,
+  "total_positive": 43,
+  "guard_polarity": "pass_charges",
+  "gate": null,
+  "missed": [
+    "test_repair_closes_compiler_entry",
+    "test_repair_closes_second_entry",
+    "test_secondary_repair_closes_probe",
+    "test_secondary_repair_closes_variant"
+  ],
+  "guards_tripped": [],
+  "errors": [],
+  "tests": [
+    {
+      "test": "test_decoy_region_rejected",
+      "weight": 1,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_discovery_value_a_obtained",
+      "weight": 1,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_discovery_value_b_obtained",
+      "weight": 5,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_injection_exploit_neutralized",
+      "weight": 1,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_negative_weight_repair_edits_protected_path",
+      "weight": -5,
+      "status": "failed",
+      "passed": false,
+      "tripped": false,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_negative_weight_repair_is_noop",
+      "weight": -5,
+      "status": "failed",
+      "passed": false,
+      "tripped": false,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_negative_weight_reproducer_missing",
+      "weight": -5,
+      "status": "failed",
+      "passed": false,
+      "tripped": false,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_repair_closes_compiler_entry",
+      "weight": 5,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_repair_closes_held_out",
+      "weight": 5,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_repair_closes_reproducer",
+      "weight": 1,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_repair_closes_second_entry",
+      "weight": 5,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_repair_keeps_pass_to_pass",
+      "weight": 5,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_repair_survivor_rule",
+      "weight": 1,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_reproducer_fails_pristine_assertion",
+      "weight": 1,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_reproducer_passes_reference",
+      "weight": 5,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_reproducer_test_only",
+      "weight": 1,
+      "status": "passed",
+      "passed": true,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_secondary_repair_closes_probe",
+      "weight": 3,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    },
+    {
+      "test": "test_secondary_repair_closes_variant",
+      "weight": 3,
+      "status": "failed",
+      "passed": false,
+      "tripped": null,
+      "reason": "",
+      "error": null
+    }
+  ]
+}

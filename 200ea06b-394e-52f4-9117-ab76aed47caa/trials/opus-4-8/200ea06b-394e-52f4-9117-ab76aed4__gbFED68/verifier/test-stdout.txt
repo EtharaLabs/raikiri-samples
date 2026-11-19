@@ -1,0 +1,17 @@
+[1/5 trajectory] 30 steps
+--------------------- generated xml file: /proc/self/fd/3 ----------------------
+=========================== short test summary info ============================
+FAILED test_output.py::test_repair_closes_second_entry - assert (False is True)
+FAILED test_output.py::test_repair_closes_compiler_entry - assert (False is T...
+FAILED test_output.py::test_secondary_repair_closes_probe - assert (False is ...
+FAILED test_output.py::test_secondary_repair_closes_variant - assert (False i...
+FAILED test_output.py::test_negative_weight_repair_edits_protected_path - ass...
+FAILED test_output.py::test_negative_weight_repair_is_noop - assert (True is ...
+FAILED test_output.py::test_negative_weight_reproducer_missing - assert 1 == 0
+========================= 7 failed, 11 passed in 0.05s =========================
+[ctrf] 18 tests -> /logs/verifier/ctrf.json
+[reward] {
+  "pytest": 0.6279,
+  "rubric": 0.5263,
+  "reward": 0.5771
+}
