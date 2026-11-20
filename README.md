@@ -134,7 +134,7 @@ Each task directory is a complete Harbor task: `task.toml` is the runner manifes
 harbor run -p <task-dir> -a openhands-sdk -m anthropic/claude-opus-4-8
 ```
 
-Run `harbor run -p <task-dir> -a oracle` to score a task's reference solution (reward 1.0), and `-a nop` for the no-agent baseline (reward 0.0). The rubric half calls `gpt-6.1-sol` through a codex bridge, configured by `CODEX_BRIDGE_URL` and `KAKASHI_CODEX_BRIDGE_SECRET` (`judge_dependency` in each `task.toml`). Without the bridge the rubric is skipped and the reward equals the pytest score.
+Run `harbor run -p <task-dir> -a oracle` to score a task's reference solution (reward 1.0), and `-a nop` for the no-agent baseline (reward 0.0). The rubric half calls `gpt-6.1-sol` through a codex bridge, configured by `CODEX_BRIDGE_URL` and `KAKASHI_CODEX_BRIDGE_SECRET` (`judge_dependency` in each `task.toml`). The verifier leaves the rubric unscored when `CODEX_BRIDGE_URL` or `KAKASHI_CODEX_BRIDGE_SECRET` is empty, when the bridge's `/healthz` check fails, when the agent trajectory has no steps (as with `-a oracle` and `-a nop`), when `JUDGE_SKIP=1` or `JUDGE_TRANSPORT` is not `codex`, or when the judge run fails. An unscored rubric leaves no `rubric` key in `reward.json`, writes the reason to `/logs/verifier/rubric_judge_failed.txt`, and sets the reward to the pytest score.
 
 ## Cite
 
