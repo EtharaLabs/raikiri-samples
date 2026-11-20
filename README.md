@@ -22,6 +22,7 @@ This repository is the samples lane, which holds at most 30 bundles; it holds 5.
 | Domain | Code security: vulnerability reproduction and repair |
 | Languages | Go, JavaScript/TypeScript |
 | Format | Harbor task, schema 1.4 |
+| Platforms | linux/amd64, linux/arm64 |
 | Reward | Continuous 0 to 1: 0.5 x deterministic pytest ledger + 0.5 x LLM-judged rubric |
 | Agent | OpenHands SDK with `claude-opus-4-8` |
 | Judge | `gpt-6.1-sol` |
@@ -162,6 +163,6 @@ The repository code is MIT. The upstream harness is Apache-2.0. Each task's sour
 
 ## Contact
 
-Organization: [github.com/Ethara-Ai](https://github.com/Ethara-Ai).
+raikiri is built by [Ethara.AI](https://github.com/Ethara-Ai). For questions about the benchmark or dataset, contact [research@ethara.ai](mailto:research@ethara.ai).
 
 Copyright (c) 2026 Green Rider Technology LLP (Ethara AI). All rights reserved.
