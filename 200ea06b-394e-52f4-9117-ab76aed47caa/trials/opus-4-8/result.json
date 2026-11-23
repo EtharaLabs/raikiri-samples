@@ -1,8 +1,8 @@
 {
-    "id": "163f389a-7fe2-4bd7-92ad-18cc311bd9ee",
-    "started_at": "2026-11-19T06:54:32.221685",
-    "updated_at": "2026-11-19T07:11:59.021592",
-    "finished_at": "2026-11-19T07:11:59.021592",
+    "id": "e48888d8-abdb-4d38-bb2d-4836a2901ff4",
+    "started_at": "2026-11-23T09:17:53.965219",
+    "updated_at": "2026-11-23T09:29:04.576062",
+    "finished_at": "2026-11-23T09:29:04.576062",
     "n_total_trials": 1,
     "stats": {
         "n_completed_trials": 1,
@@ -12,40 +12,40 @@
         "n_cancelled_trials": 0,
         "n_retries": 0,
         "evals": {
-            "openhands-sdk__claude-opus-4-8__adhoc": {
+            "claude-code__claude-opus-4-8__adhoc": {
                 "n_trials": 1,
                 "n_errors": 0,
                 "metrics": [
                     {
                         "pytest": 0.6279,
-                        "reward": 0.5771,
-                        "rubric": 0.5263
+                        "reward": 0.5245,
+                        "rubric": 0.4211
                     }
                 ],
                 "pass_at_k": {},
                 "reward_stats": {
                     "pytest": {
                         "0.6279": [
-                            "200ea06b-394e-52f4-9117-ab76aed4__gbFED68"
+                            "200ea06b-394e-52f4-9117-ab76aed4__693836W"
                         ]
                     },
                     "rubric": {
-                        "0.5263": [
-                            "200ea06b-394e-52f4-9117-ab76aed4__gbFED68"
+                        "0.4211": [
+                            "200ea06b-394e-52f4-9117-ab76aed4__693836W"
                         ]
                     },
                     "reward": {
-                        "0.5771": [
-                            "200ea06b-394e-52f4-9117-ab76aed4__gbFED68"
+                        "0.5245": [
+                            "200ea06b-394e-52f4-9117-ab76aed4__693836W"
                         ]
                     }
                 },
                 "exception_stats": {}
             }
         },
-        "n_input_tokens": 1010230,
-        "n_cache_tokens": 965228,
-        "n_output_tokens": 15682,
-        "cost_usd": 1.1558502499999999
+        "n_input_tokens": 1318105,
+        "n_cache_tokens": 1263824,
+        "n_output_tokens": 18837,
+        "cost_usd": 1.44201575
     }
 }

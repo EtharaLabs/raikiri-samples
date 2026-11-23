@@ -1,0 +1,84 @@
+diff --git a/lib/schemes.js b/lib/schemes.js
+--- a/lib/schemes.js
++++ b/lib/schemes.js
+@@ -495,23 +495,31 @@
+         mailtoComponent.error = mailtoComponent.error || 'URI mailto has malformed header fields.'
+         continue
+       }
++      // RFC 6068 header field names are case-insensitive and are
++      // percent-decoded before comparison, so the reserved names "to",
++      // "subject" and "body" must be recognised from the decoded, case-folded
++      // name rather than the raw token -- otherwise e.g. "SUBJECT" or an
++      // encoded "sub%6aect" would be mis-filed as an unknown header and the
++      // dedicated `subject`/`body`/`to` fields a caller reads would be wrong.
+       const name = eqIdx === -1 ? token : token.slice(0, eqIdx)
+       const value = eqIdx === -1 ? '' : token.slice(eqIdx + 1)
+-      if (name === 'to') {
++      const decodedName = decodeHex(name)
++      const reservedName = decodedName.toLowerCase()
++      if (reservedName === 'to') {
+         const addrs = value.split(',')
+         for (let j = 0; j < addrs.length; j++) to.push(addrs[j])
+         continue
+       }
+-      if (name === 'subject') {
++      if (reservedName === 'subject') {
+         mailtoComponent.subject = decodeHex(value)
+         continue
+       }
+-      if (name === 'body') {
++      if (reservedName === 'body') {
+         mailtoComponent.body = decodeHex(value)
+         continue
+       }
+       if (headers === null) headers = /** @type {Record<string,string>} */ (Object.create(null))
+-      headers[decodeHex(name)] = decodeHex(value)
++      headers[decodedName] = decodeHex(value)
+     }
+     if (headers !== null) mailtoComponent.headers = headers
+   }
+@@ -570,16 +578,37 @@
+     mailtoComponent.path = undefined
+   }
+ 
+-  const headers = mailtoComponent.headers && typeof mailtoComponent.headers === 'object'
+-    ? Object.assign(Object.create(null), mailtoComponent.headers)
+-    : Object.create(null)
++  const sourceHeaders = mailtoComponent.headers && typeof mailtoComponent.headers === 'object'
++    ? mailtoComponent.headers
++    : null
++  // Null prototype: see `mailtoParse`. Reserved header names are case-insensitive
++  // here too. A caller-set `subject`/`body` wins over any `subject`/`body` header
++  // (in any case); when the component does not set one, such a header is folded
++  // into the dedicated field so it is emitted exactly once and canonically.
++  const headers = /** @type {Record<string,string>} */ (Object.create(null))
++  let subject = mailtoComponent.subject
++  let body = mailtoComponent.body
++  if (sourceHeaders !== null) {
++    for (const name in sourceHeaders) {
++      const reservedName = name.toLowerCase()
++      if (reservedName === 'subject') {
++        if (!subject) subject = sourceHeaders[name]
++        continue
++      }
++      if (reservedName === 'body') {
++        if (!body) body = sourceHeaders[name]
++        continue
++      }
++      headers[name] = sourceHeaders[name]
++    }
++  }
+ 
+-  if (mailtoComponent.subject) headers.subject = mailtoComponent.subject
+-  if (mailtoComponent.body) headers.body = mailtoComponent.body
++  if (subject) headers.subject = subject
++  if (body) headers.body = body
+   mailtoComponent.headers = headers
+ 
+-  // `headers` has a null prototype and was filled via Object.assign, so every
+-  // enumerable key is an own property and no hasOwnProperty guard is needed.
++  // `headers` has a null prototype and every key was set as an own property, so
++  // every enumerable key is an own property and no hasOwnProperty guard is needed.
+   let query = ''
+   let count = 0
+   for (const name in headers) {

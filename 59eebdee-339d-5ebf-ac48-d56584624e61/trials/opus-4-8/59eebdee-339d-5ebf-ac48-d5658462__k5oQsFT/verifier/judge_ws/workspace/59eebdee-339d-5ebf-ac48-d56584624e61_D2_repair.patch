@@ -1,0 +1,93 @@
+diff --git a/internal/tools/net.go b/internal/tools/net.go
+--- a/internal/tools/net.go
++++ b/internal/tools/net.go
+@@ -14,6 +14,66 @@
+ 	return cidr
+ }()
+ 
++// internalV6Ranges are IPv6 ranges that must be treated as internal but are not
++// recognised by any of the net.IP.Is* helpers:
++//   - fec0::/10     deprecated IPv6 site-local unicast (RFC 3879)
++//   - 2001:db8::/32 IPv6 documentation range (RFC 3849)
++var internalV6Ranges = func() []*net.IPNet {
++	cidrs := []string{"fec0::/10", "2001:db8::/32"}
++	out := make([]*net.IPNet, 0, len(cidrs))
++	for _, c := range cidrs {
++		if _, n, err := net.ParseCIDR(c); err == nil {
++			out = append(out, n)
++		}
++	}
++	return out
++}()
++
++// isZeros reports whether every byte of p is zero.
++func isZeros(p net.IP) bool {
++	for _, b := range p {
++		if b != 0 {
++			return false
++		}
++	}
++	return true
++}
++
++// embeddedIPv4 returns the IPv4 address carried by a standard IPv4-in-IPv6 form,
++// or nil when ip carries no embedded IPv4 that needs separate judgement.
++//
++// net.IP.To4 (and therefore every net.IP.Is* helper) only recognises the
++// IPv4-mapped form (::ffff:a.b.c.d), so the other standard embeddings would
++// otherwise slip past the internal-address checks. The forms handled here:
++//   - IPv4-compatible   ::a.b.c.d           (deprecated, RFC 4291)
++//   - NAT64 well-known  64:ff9b::a.b.c.d    (RFC 6052)
++//   - 6to4              2002:AABB:CCDD::/48 (RFC 3056)
++//   - Teredo            2001:0000::/32      (RFC 4380, client IPv4 is bit-flipped)
++func embeddedIPv4(ip net.IP) net.IP {
++	ip16 := ip.To16()
++	// Pure IPv4 and IPv4-mapped addresses are already handled natively by To4.
++	if ip16 == nil || ip.To4() != nil {
++		return nil
++	}
++
++	switch {
++	case ip16[0] == 0x00 && ip16[1] == 0x64 && ip16[2] == 0xff && ip16[3] == 0x9b && isZeros(ip16[4:12]):
++		// NAT64 well-known prefix 64:ff9b::/96, IPv4 in the low 32 bits.
++		return net.IPv4(ip16[12], ip16[13], ip16[14], ip16[15]).To4()
++	case ip16[0] == 0x20 && ip16[1] == 0x02:
++		// 6to4 2002::/16, IPv4 in bytes 2..5.
++		return net.IPv4(ip16[2], ip16[3], ip16[4], ip16[5]).To4()
++	case ip16[0] == 0x20 && ip16[1] == 0x01 && ip16[2] == 0x00 && ip16[3] == 0x00:
++		// Teredo 2001:0000::/32, client IPv4 in the low 32 bits (bit-flipped).
++		return net.IPv4(^ip16[12], ^ip16[13], ^ip16[14], ^ip16[15]).To4()
++	case isZeros(ip16[:12]) && !ip16.Equal(net.IPv6loopback) && !ip16.Equal(net.IPv6unspecified):
++		// IPv4-compatible ::a.b.c.d (and related low-96-bit-zero forms).
++		return net.IPv4(ip16[12], ip16[13], ip16[14], ip16[15]).To4()
++	}
++
++	return nil
++}
++
+ // IsInternalIP checks if the given IP address is an internal IP address (e.g., loopback, private, link-local, or multicast).
+ // IsLoopback — 127.0.0.0/8, ::1
+ // IsPrivate — 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7
+@@ -23,6 +83,22 @@
+ // IsMulticast — 224.0.0.0/4, ff00::/8
+ // CGNAT — 100.64.0.0/10 (RFC 6598) (Carrier-Grade NAT)
+ func IsInternalIP(ip net.IP) bool {
++	if ip == nil {
++		return false
++	}
++
++	// Judge any standard IPv4-in-IPv6 form by the IPv4 address it carries, so that
++	// forms other than ::ffff:a.b.c.d cannot slip past the IPv4 internal checks.
++	if v4 := embeddedIPv4(ip); v4 != nil {
++		ip = v4
++	}
++
++	for _, r := range internalV6Ranges {
++		if r.Contains(ip) {
++			return true
++		}
++	}
++
+ 	return ip.IsLoopback() ||
+ 		ip.IsPrivate() ||
+ 		ip.IsLinkLocalUnicast() ||

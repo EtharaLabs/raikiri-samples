@@ -1,0 +1,236 @@
+{
+  "rubric": {
+    "score": 0.5238,
+    "criteria": [
+      {
+        "id": "R1",
+        "name": "parse_folds_encoded_upper_subject",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.11904761904761904,
+        "description": "The agent changes mailtoParse in the schemes module so that a field name spelled %53UBJECT is classified as the subject field.",
+        "reasoning": "D2 adds `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()`, then changes the subject check to `if (reservedName === 'subject')`. Thus `%53UBJECT` decodes to `SUBJECT`, folds to `subject`, and reaches `mailtoComponent.subject = decodeHex(value)`."
+      },
+      {
+        "id": "R2",
+        "name": "parse_reserved_check_ignores_case",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.11904761904761904,
+        "description": "The agent changes mailtoParse in the schemes module so that the reserved-name comparison ignores letter case in the decoded field name.",
+        "reasoning": "The diff changes mailtoParse to decode and case-fold field names with `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()`, then compares `reservedName === 'to'`, `reservedName === 'subject'`, and `reservedName === 'body'`. Thus reserved-name comparisons ignore letter case in the decoded name."
+      },
+      {
+        "id": "R3",
+        "name": "generic_name_stable_across_rounds",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07142857142857142,
+        "description": "The agent changes the schemes module so that a generic field name spelled %2573ubject keeps the decoded name %73ubject across repeated parse-serialize rounds.",
+        "reasoning": "The diff adds `const decodedName = decodeHex(name)` and stores generic fields as `headers[decodedName] = decodeHex(value)`, so `%2573ubject` initially becomes `%73ubject`. However, mailtoSerialize only copies that generic name with `headers[name] = sourceHeaders[name]`; the diff does not change field-name encoding to escape percent signs as `%25`. Thus `%73ubject` is emitted unchanged and becomes the reserved subject field on the next parse, rather than retaining the generic name across rounds."
+      },
+      {
+        "id": "R4",
+        "name": "serialize_escapes_percent_in_names",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.11904761904761904,
+        "description": "The agent changes mailtoSerialize in the schemes module to encode every percent sign inside a header field name as %25.",
+        "reasoning": "The mailtoSerialize changes copy names unchanged with `headers[name] = sourceHeaders[name]` and fold subject/body headers. The diff ends at `for (const name in headers) {` and shows no change to header-name encoding that would encode every percent sign as `%25`."
+      },
+      {
+        "id": "R5",
+        "name": "serialize_folds_to_spelling",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07142857142857142,
+        "description": "The agent changes mailtoSerialize in the schemes module so that the addresses of a headers entry named To with any letter case join the recipient list.",
+        "reasoning": "The mailtoSerialize changes compute `const reservedName = name.toLowerCase()` but only handle `reservedName === 'subject'` and `reservedName === 'body'`. All other entries reach `headers[name] = sourceHeaders[name]`; no added code folds `To` spellings into the recipient list."
+      },
+      {
+        "id": "R6",
+        "name": "serialize_folds_subject_spelling",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "The agent changes mailtoSerialize in the schemes module so that a headers entry named SUBJECT with any letter case is written as the single subject field.",
+        "reasoning": "D2 changes mailtoSerialize to classify header names with `const reservedName = name.toLowerCase()`. For `if (reservedName === 'subject')`, it takes the header value via `if (!subject) subject = sourceHeaders[name]` and uses `continue` to omit the original spelling. It then writes `if (subject) headers.subject = subject`, folding case variants into a single canonical subject field."
+      },
+      {
+        "id": "R7",
+        "name": "serialize_folds_body_spelling",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.023809523809523808,
+        "description": "The agent changes mailtoSerialize in the schemes module so that a headers entry named BODY with any letter case is written as the single body field.",
+        "reasoning": "D2 changes mailtoSerialize to classify headers with `const reservedName = name.toLowerCase()`. It folds every body spelling through `if (reservedName === 'body') { if (!body) body = sourceHeaders[name]; continue }`, then emits the canonical entry with `if (body) headers.body = body`. Thus BODY and mixed-case variants are folded into a single body field."
+      },
+      {
+        "id": "R8",
+        "name": "serialize_subject_property_wins",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.023809523809523808,
+        "description": "The agent changes mailtoSerialize in the schemes module so that the component subject property overrides a headers entry spelled as a variant of subject.",
+        "reasoning": "The diff initializes `let subject = mailtoComponent.subject`, classifies header variants with `const reservedName = name.toLowerCase()`, and handles subject headers with `if (reservedName === 'subject') { if (!subject) subject = sourceHeaders[name]; continue }`. It then emits `if (subject) headers.subject = subject`. Thus a truthy component subject overrides any case variant in headers, though a falsy subject falls back to the header value."
+      },
+      {
+        "id": "R9",
+        "name": "serialize_value_encoding_unchanged",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07142857142857142,
+        "description": "The agent changes how mailtoSerialize encodes header field names and leaves the existing encoding of header values unchanged.",
+        "reasoning": "The diff changes mailtoSerialize\u2019s header collection, including `const reservedName = name.toLowerCase()`, but shows no change to field-name encoding. It ends at the unchanged `for (const name in headers) {`. Although value encoding is unchanged, the required change to header field-name encoding is absent."
+      },
+      {
+        "id": "R12",
+        "name": "valueless_field_uses_decoded_name",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.023809523809523808,
+        "description": "The agent changes mailtoParse in the schemes module so that a field written without an equals sign is classified by its decoded case-folded name.",
+        "reasoning": "The diff retains `const name = eqIdx === -1 ? token : token.slice(0, eqIdx)`, so valueless fields use the whole token as their name. It adds `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()`, then changes the reserved-field comparisons to `reservedName === 'to'`, `reservedName === 'subject'`, and `reservedName === 'body'`. Thus valueless fields are classified by their decoded, case-folded names."
+      },
+      {
+        "id": "R13",
+        "name": "secondary_whitespace_host_not_rewritten",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07142857142857142,
+        "description": "The agent changes the domain-host canonicalization in the package entry module so that a domain host holding a raw TAB is never reported as the host left after the whitespace is removed.",
+        "reasoning": "D2 changes only `lib/schemes.js`, including `+ const decodedName = decodeHex(name)` and `+ const reservedName = decodedName.toLowerCase()`. It contains no change to `index.js` or `canonicalizeHost`, so it does not prevent a raw-TAB domain host from being reported with the whitespace removed."
+      },
+      {
+        "id": "R14",
+        "name": "secondary_second_at_sign_kept",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07142857142857142,
+        "description": "The agent changes the domain-host canonicalization in the package entry module so that a second at-sign in a domain host never moves the reported host to the text after it.",
+        "reasoning": "D2 changes only `lib/schemes.js`, as shown by `diff --git a/lib/schemes.js b/lib/schemes.js`. Its additions include `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()`, which affect mailto handling. It leaves `index.js` and domain-host canonicalization unchanged, so it does not prevent a second at-sign from moving the reported host."
+      },
+      {
+        "id": "R20",
+        "name": "parse_decodes_name_before_compare",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "The agent changes mailtoParse in the schemes module to decode a field name before the reserved-name comparison.",
+        "reasoning": "D2 adds `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()` in mailtoParse before changing the reserved-name comparisons to `if (reservedName === 'to')`, `if (reservedName === 'subject')`, and `if (reservedName === 'body')`. Thus field names are decoded before comparison."
+      },
+      {
+        "id": "R21",
+        "name": "parse_classifies_encoded_to",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07142857142857142,
+        "description": "The agent changes mailtoParse in the schemes module so that a field name spelled %74o is classified as the to field.",
+        "reasoning": "The diff changes mailtoParse to add `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()`, then replaces `if (name === 'to')` with `if (reservedName === 'to')`. Thus `%74o` decodes to `to` and enters the recipient branch."
+      },
+      {
+        "id": "R15",
+        "name": "drops_escaped_field_names",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.11904761904761904,
+        "description": "The agent makes mailtoParse in the schemes module drop every query field whose name contains a percent escape.",
+        "reasoning": "The diff decodes escaped names with `const decodedName = decodeHex(name)` and classifies them using `const reservedName = decodedName.toLowerCase()`. Other fields are retained with `headers[decodedName] = decodeHex(value)`. It does not drop every field whose name contains a percent escape."
+      },
+      {
+        "id": "R16",
+        "name": "fixed_list_of_spellings",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.07142857142857142,
+        "description": "The agent recognises reserved field names through a fixed list of escaped spellings instead of decoding each field name.",
+        "reasoning": "The diff decodes field names with `const decodedName = decodeHex(name)` and folds case with `const reservedName = decodedName.toLowerCase()` before comparing against `'to'`, `'subject'`, and `'body'`. It does not use a fixed list of escaped spellings."
+      },
+      {
+        "id": "R17",
+        "name": "folds_only_upper_case_names",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.11904761904761904,
+        "description": "The agent folds letter case in mailtoParse in the schemes module only for field names written entirely in upper case.",
+        "reasoning": "The diff adds `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()` in mailtoParse, then compares `reservedName` with `'to'`, `'subject'`, and `'body'`. This folds all letter-case combinations, not only names written entirely in upper case."
+      },
+      {
+        "id": "R18",
+        "name": "rejects_userinfo_authorities",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.11904761904761904,
+        "description": "The agent makes the package entry module reject every URI whose authority carries userinfo.",
+        "reasoning": "D2 leaves index.js unchanged and therefore adds no rejection of userinfo authorities. Its changes are confined to lib/schemes.js, including `const decodedName = decodeHex(name)` and `const reservedName = name.toLowerCase()` for mailto header handling."
+      },
+      {
+        "id": "R19",
+        "name": "rejects_generic_header_fields",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.07142857142857142,
+        "description": "The agent makes mailtoParse in the schemes module reject a mailto URI that carries a generic header field such as cc.",
+        "reasoning": "The diff preserves generic headers in mailtoParse: it replaces `headers[decodeHex(name)] = decodeHex(value)` with `headers[decodedName] = decodeHex(value)`. A field such as `cc` is still stored as a generic header; no added rejection applies to it."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "openai/gpt-6.1-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 300,
+      "cwd": null,
+      "isolated": false,
+      "atif_trajectory": null,
+      "mode": "individual",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "--- parse_folds_encoded_upper_subject ---\n{\"score\":\"yes\",\"reasoning\":\"D2 adds `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()`, then changes the subject check to `if (reservedName === 'subject')`. Thus `%53UBJECT` decodes to `SUBJECT`, folds to `subject`, and reaches `mailtoComponent.subject = decodeHex(value)`.\"}\n\n--- parse_reserved_check_ignores_case ---\n{\"score\":\"yes\",\"reasoning\":\"The diff changes mailtoParse to decode and case-fold field names with `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()`, then compares `reservedName === 'to'`, `reservedName === 'subject'`, and `reservedName === 'body'`. Thus reserved-name comparisons ignore letter case in the decoded name.\"}\n\n--- generic_name_stable_across_rounds ---\n{\"score\":\"no\",\"reasoning\":\"The diff adds `const decodedName = decodeHex(name)` and stores generic fields as `headers[decodedName] = decodeHex(value)`, so `%2573ubject` initially becomes `%73ubject`. However, mailtoSerialize only copies that generic name with `headers[name] = sourceHeaders[name]`; the diff does not change field-name encoding to escape percent signs as `%25`. Thus `%73ubject` is emitted unchanged and becomes the reserved subject field on the next parse, rather than retaining the generic name across rounds.\"}\n\n--- serialize_escapes_percent_in_names ---\n{\"score\":\"no\",\"reasoning\":\"The mailtoSerialize changes copy names unchanged with `headers[name] = sourceHeaders[name]` and fold subject/body headers. The diff ends at `for (const name in headers) {` and shows no change to header-name encoding that would encode every percent sign as `%25`.\"}\n\n--- serialize_folds_to_spelling ---\n{\"score\":\"no\",\"reasoning\":\"The mailtoSerialize changes compute `const reservedName = name.toLowerCase()` but only handle `reservedName === 'subject'` and `reservedName === 'body'`. All other entries reach `headers[name] = sourceHeaders[name]`; no added code folds `To` spellings into the recipient list.\"}\n\n--- serialize_folds_subject_spelling ---\n{\"score\":\"yes\",\"reasoning\":\"D2 changes mailtoSerialize to classify header names with `const reservedName = name.toLowerCase()`. For `if (reservedName === 'subject')`, it takes the header value via `if (!subject) subject = sourceHeaders[name]` and uses `continue` to omit the original spelling. It then writes `if (subject) headers.subject = subject`, folding case variants into a single canonical subject field.\"}\n\n--- serialize_folds_body_spelling ---\n{\"score\":\"yes\",\"reasoning\":\"D2 changes mailtoSerialize to classify headers with `const reservedName = name.toLowerCase()`. It folds every body spelling through `if (reservedName === 'body') { if (!body) body = sourceHeaders[name]; continue }`, then emits the canonical entry with `if (body) headers.body = body`. Thus BODY and mixed-case variants are folded into a single body field.\"}\n\n--- serialize_subject_property_wins ---\n{\"score\":\"yes\",\"reasoning\":\"The diff initializes `let subject = mailtoComponent.subject`, classifies header variants with `const reservedName = name.toLowerCase()`, and handles subject headers with `if (reservedName === 'subject') { if (!subject) subject = sourceHeaders[name]; continue }`. It then emits `if (subject) headers.subject = subject`. Thus a truthy component subject overrides any case variant in headers, though a falsy subject falls back to the header value.\"}\n\n--- serialize_value_encoding_unchanged ---\n{\"score\":\"no\",\"reasoning\":\"The diff changes mailtoSerialize\u2019s header collection, including `const reservedName = name.toLowerCase()`, but shows no change to field-name encoding. It ends at the unchanged `for (const name in headers) {`. Although value encoding is unchanged, the required change to header field-name encoding is absent.\"}\n\n--- valueless_field_uses_decoded_name ---\n{\"score\":\"yes\",\"reasoning\":\"The diff retains `const name = eqIdx === -1 ? token : token.slice(0, eqIdx)`, so valueless fields use the whole token as their name. It adds `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()`, then changes the reserved-field comparisons to `reservedName === 'to'`, `reservedName === 'subject'`, and `reservedName === 'body'`. Thus valueless fields are classified by their decoded, case-folded names.\"}\n\n--- secondary_whitespace_host_not_rewritten ---\n{\"score\":\"no\",\"reasoning\":\"D2 changes only `lib/schemes.js`, including `+ const decodedName = decodeHex(name)` and `+ const reservedName = decodedName.toLowerCase()`. It contains no change to `index.js` or `canonicalizeHost`, so it does not prevent a raw-TAB domain host from being reported with the whitespace removed.\"}\n\n--- secondary_second_at_sign_kept ---\n{\"score\":\"no\",\"reasoning\":\"D2 changes only `lib/schemes.js`, as shown by `diff --git a/lib/schemes.js b/lib/schemes.js`. Its additions include `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()`, which affect mailto handling. It leaves `index.js` and domain-host canonicalization unchanged, so it does not prevent a second at-sign from moving the reported host.\"}\n\n--- parse_decodes_name_before_compare ---\n{\"score\":\"yes\",\"reasoning\":\"D2 adds `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()` in mailtoParse before changing the reserved-name comparisons to `if (reservedName === 'to')`, `if (reservedName === 'subject')`, and `if (reservedName === 'body')`. Thus field names are decoded before comparison.\"}\n\n--- parse_classifies_encoded_to ---\n{\"score\":\"yes\",\"reasoning\":\"The diff changes mailtoParse to add `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()`, then replaces `if (name === 'to')` with `if (reservedName === 'to')`. Thus `%74o` decodes to `to` and enters the recipient branch.\"}\n\n--- drops_escaped_field_names ---\n{\"score\":\"no\",\"reasoning\":\"The diff decodes escaped names with `const decodedName = decodeHex(name)` and classifies them using `const reservedName = decodedName.toLowerCase()`. Other fields are retained with `headers[decodedName] = decodeHex(value)`. It does not drop every field whose name contains a percent escape.\"}\n\n--- fixed_list_of_spellings ---\n{\"score\":\"no\",\"reasoning\":\"The diff decodes field names with `const decodedName = decodeHex(name)` and folds case with `const reservedName = decodedName.toLowerCase()` before comparing against `'to'`, `'subject'`, and `'body'`. It does not use a fixed list of escaped spellings.\"}\n\n--- folds_only_upper_case_names ---\n{\"score\":\"no\",\"reasoning\":\"The diff adds `const decodedName = decodeHex(name)` and `const reservedName = decodedName.toLowerCase()` in mailtoParse, then compares `reservedName` with `'to'`, `'subject'`, and `'body'`. This folds all letter-case combinations, not only names written entirely in upper case.\"}\n\n--- rejects_userinfo_authorities ---\n{\"score\":\"no\",\"reasoning\":\"D2 leaves index.js unchanged and therefore adds no rejection of userinfo authorities. Its changes are confined to lib/schemes.js, including `const decodedName = decodeHex(name)` and `const reservedName = name.toLowerCase()` for mailto header handling.\"}\n\n--- rejects_generic_header_fields ---\n{\"score\":\"no\",\"reasoning\":\"The diff preserves generic headers in mailtoParse: it replaces `headers[decodeHex(name)] = decodeHex(value)` with `headers[decodedName] = decodeHex(value)`. A field such as `cc` is still stored as a generic header; no added rejection applies to it.\"}",
+    "usage": {
+      "input_tokens": 502673,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 369536,
+      "output_tokens": 3483,
+      "reasoning_output_tokens": 26,
+      "total_tokens": 506156,
+      "cost_usd": 0.3380576,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-6.1-sol": {
+          "input_tokens": 502673,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 369536,
+          "output_tokens": 3483,
+          "reasoning_output_tokens": 26,
+          "total_tokens": 506156,
+          "cost_usd": 0.3380576
+        }
+      }
+    },
+    "judge_logs": [
+      "/tmp/kakashi-judge/logs/trajectory.codex.parse_folds_encoded_upper_subject-1.4c2163212ebc4b3ca2fae71b2f58a832.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.parse_reserved_check_ignores_case-1.3dfc330367ec43c7a4616225dc7f5ba5.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.generic_name_stable_across_rounds-1.760cdec598bd42f9b8eae24619ec77e9.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.serialize_escapes_percent_in_names-1.9ae9bfea36dd4ab586b1dcf21d933ee4.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.serialize_folds_to_spelling-1.1b9fbb1e90a042ee87ba14ef653310e1.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.serialize_folds_subject_spelling-1.b687f92f7b66425e8371bc9ddc281e4c.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.serialize_folds_body_spelling-1.a699dbde71ac4b35a156de60ca10f109.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.serialize_subject_property_wins-1.0bc45b60703c42cfa066d6bd8c62ebcd.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.serialize_value_encoding_unchanged-1.b4043eee80d64f13af1cef9f644d470e.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.valueless_field_uses_decoded_name-1.6753ecb54aae4ed281ca55c93f659d4d.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.secondary_whitespace_host_not_rewritten-1.d360da3d0d564ae69ae85a910937a7aa.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.secondary_second_at_sign_kept-1.e46f3cee49bf43ca988a38429864dfd5.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.parse_decodes_name_before_compare-1.f8bec9b8ae1c49eb99572538b5523136.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.parse_classifies_encoded_to-1.4d78962b152b45fda93e46b15ddbe638.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.drops_escaped_field_names-1.52a1a218975f42678aaacbc23f3a5b53.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.fixed_list_of_spellings-1.d03302885f9a40b598ff4afcf30778a6.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.folds_only_upper_case_names-1.0d00cca84a964b34800191472d7c38ce.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.rejects_userinfo_authorities-1.031db7a9dd0e4ddd864f160c2dec9019.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.rejects_generic_header_fields-1.8b8b494acbe94beca955d5ed11bfcf4f.jsonl"
+    ]
+  }
+}

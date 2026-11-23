@@ -1,0 +1,69 @@
+diff --git a/test/async-validation-data-integrity.test.js b/test/async-validation-data-integrity.test.js
+new file mode 100644
+--- /dev/null
++++ b/test/async-validation-data-integrity.test.js
+@@ -0,0 +1,64 @@
++'use strict'
++
++const { test } = require('node:test')
++const Fastify = require('..')
++
++// Regression test for async ($async) schema validation.
++//
++// When a request part is validated by a native Ajv async schema, the
++// validator resolves with the validated data itself. The framework must not
++// treat ordinary data properties named `value` or `error` as a custom
++// validator result wrapper: a valid request must reach the handler with its
++// data intact and must not be rejected.
++
++test('async body validation preserves a data property named "value"', async (t) => {
++  const fastify = Fastify()
++
++  fastify.post('/', {
++    schema: {
++      body: {
++        $async: true,
++        type: 'object',
++        properties: {
++          value: { type: 'string' },
++          name: { type: 'string' }
++        }
++      }
++    }
++  }, async (req) => ({ body: req.body }))
++
++  const res = await fastify.inject({
++    method: 'POST',
++    url: '/',
++    payload: { value: 'hello', name: 'bob' }
++  })
++
++  t.assert.strictEqual(res.statusCode, 200)
++  t.assert.deepStrictEqual(res.json().body, { value: 'hello', name: 'bob' })
++})
++
++test('async body validation does not reject a data property named "error"', async (t) => {
++  const fastify = Fastify()
++
++  fastify.post('/', {
++    schema: {
++      body: {
++        $async: true,
++        type: 'object',
++        properties: {
++          error: { type: 'string' },
++          name: { type: 'string' }
++        }
++      }
++    }
++  }, async (req) => ({ body: req.body }))
++
++  const res = await fastify.inject({
++    method: 'POST',
++    url: '/',
++    payload: { error: 'boom', name: 'bob' }
++  })
++
++  t.assert.strictEqual(res.statusCode, 200)
++  t.assert.deepStrictEqual(res.json().body, { error: 'boom', name: 'bob' })
++})

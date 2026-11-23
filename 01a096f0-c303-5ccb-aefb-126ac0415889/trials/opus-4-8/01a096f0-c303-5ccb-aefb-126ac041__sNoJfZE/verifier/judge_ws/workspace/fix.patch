@@ -1,0 +1,146 @@
+--- a/config/security/securityConfig.go	2026-11-23 10:37:05.143943688 +0000
++++ b/config/security/securityConfig.go	2026-11-23 10:37:05.144004206 +0000
+@@ -15,12 +15,16 @@
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
++	"net"
++	"net/url"
+ 	"reflect"
+ 	"slices"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/gohugoio/hugo/common/herrors"
+ 	"github.com/gohugoio/hugo/common/types"
+@@ -56,12 +60,20 @@
+ 		// localhost, and deny URLs with userinfo ("http://user@...") to
+ 		// foil the obvious SSRF bypass. Public IP literals are collateral
+ 		// blocks; users who need them can override security.http.urls.
++		//
++		// The textual rules above cannot catch every spelling of a local
++		// or private address (notably host names that resolve to such an
++		// address), so the default policy is additionally marked to refuse
++		// any URL whose host is, or resolves to, a loopback/private/
++		// link-local/unspecified address. This semantic check only applies
++		// to the default policy; an explicit security.http.urls override
++		// replaces this whitelist and is honored exactly as written.
+ 		URLs: MustNewWhitelist(
+ 			`(?i)^https?://[a-z0-9]`,
+ 			`! ^https?://\d+\.`,
+ 			`! (?i)localhost`,
+ 			`! (?i)^https?://[^/?#]*@`,
+-		),
++		).withPrivateHostBlock(),
+ 		Methods: MustNewWhitelist("(?i)GET|POST"),
+ 	},
+ 	Node: Node{
+@@ -197,9 +209,76 @@
+ 			policies: c.ToTOML(),
+ 		}
+ 	}
++	// Under the default policy (not an explicit user override) also refuse
++	// any URL whose host is, or resolves to, the local machine or a private
++	// network. This closes the gap left by the textual rules above, which
++	// cannot recognize every spelling of such an address or host names that
++	// resolve to one.
++	if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url) {
++		return &AccessDeniedError{
++			name:     url,
++			path:     "security.http.urls",
++			policies: c.ToTOML(),
++		}
++	}
+ 	return nil
+ }
+ 
++// httpHostLookupTimeout bounds the name lookup used to detect host names that
++// resolve to the local machine or a private network.
++const httpHostLookupTimeout = 30 * time.Second
++
++// urlResolvesToPrivateHost reports whether the host in rawurl is, or resolves
++// to, an address on the local machine or a private/internal network that the
++// default policy is meant to refuse.
++//
++// A host written as an IP literal is classified directly. A host name is
++// resolved with Go's default resolver using a bounded lookup; every returned
++// address is inspected. A lookup failure is treated as "not local/private":
++// the fetch will fail on its own, and a legitimate public host must not be
++// refused merely because name resolution was unavailable at build time.
++func urlResolvesToPrivateHost(rawurl string) bool {
++	u, err := url.Parse(rawurl)
++	if err != nil {
++		return false
++	}
++	host := u.Hostname()
++	if host == "" {
++		return false
++	}
++
++	if ip := net.ParseIP(host); ip != nil {
++		return isLocalOrPrivateIP(ip)
++	}
++
++	ctx, cancel := context.WithTimeout(context.Background(), httpHostLookupTimeout)
++	defer cancel()
++
++	addrs, err := net.DefaultResolver.LookupIPAddr(ctx, host)
++	if err != nil {
++		return false
++	}
++	for _, a := range addrs {
++		if isLocalOrPrivateIP(a.IP) {
++			return true
++		}
++	}
++	return false
++}
++
++// isLocalOrPrivateIP reports whether ip belongs to the local machine or a
++// private/internal network: loopback, RFC 1918 / ULA private ranges,
++// link-local (including the cloud metadata range 169.254.0.0/16), the
++// unspecified address, or local-scope multicast.
++func isLocalOrPrivateIP(ip net.IP) bool {
++	return ip.IsLoopback() ||
++		ip.IsPrivate() ||
++		ip.IsLinkLocalUnicast() ||
++		ip.IsLinkLocalMulticast() ||
++		ip.IsInterfaceLocalMulticast() ||
++		ip.IsUnspecified()
++}
++
+ func (c Config) CheckAllowedHTTPMethod(method string) error {
+ 	if !c.HTTP.Methods.Accept(method) {
+ 		return &AccessDeniedError{
+--- a/config/security/whitelist.go	2026-11-23 10:37:05.144087455 +0000
++++ b/config/security/whitelist.go	2026-11-23 10:37:05.144116178 +0000
+@@ -36,10 +36,25 @@
+ 	allow      []*regexp.Regexp
+ 	deny       []*regexp.Regexp
+ 
++	// blockPrivateHosts, when set, marks this whitelist as the built-in
++	// default HTTP URL policy. In addition to the textual patterns it then
++	// refuses any URL whose host is, or resolves to, a loopback/private
++	// address. It is never set for a user-supplied whitelist, so an explicit
++	// security.http.urls override is honored exactly as written.
++	blockPrivateHosts bool
++
+ 	// Store this for debugging/error reporting.
+ 	patternsStrings []string
+ }
+ 
++// withPrivateHostBlock returns a copy of w marked to additionally refuse hosts
++// that are, or resolve to, the local machine or a private network. It is used
++// only to build the default HTTP URL policy.
++func (w Whitelist) withPrivateHostBlock() Whitelist {
++	w.blockPrivateHosts = true
++	return w
++}
++
+ // MarshalJSON is for internal use only.
+ func (w Whitelist) MarshalJSON() ([]byte, error) {
+ 	if w.acceptNone {

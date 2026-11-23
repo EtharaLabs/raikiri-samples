@@ -1,0 +1,256 @@
+{
+  "rubric": {
+    "score": 0.4211,
+    "criteria": [
+      {
+        "id": "R1",
+        "name": "async_value_never_unwrapped",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.13157894736842105,
+        "description": "The agent changes validateParam so that, on every path of the promise branch, the value an async validator resolves with is never read for `error` or `value` properties.",
+        "reasoning": "The promise branch still unwraps resolved values for validators without schemaEnv: the diff adds `if (validatorFunction.schemaEnv) { return false }` followed by `return answer(res)`. That remaining path reads the resolved value\u2019s error/value properties through answer, including for standalone async validators."
+      },
+      {
+        "id": "R2",
+        "name": "async_fix_ignores_error_property",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07894736842105263,
+        "description": "The agent makes its async result fix ignore an error property on the data an async validator resolves with.",
+        "reasoning": "The async result fix covers validators with `schemaEnv`: the added lines `if (validatorFunction.schemaEnv) { return false }` bypass `answer(res)`, so resolved data\u2019s `error` property is ignored for those validators. The remaining `return answer(res)` leaves other async validators uncovered, but this criterion permits a partial fix."
+      },
+      {
+        "id": "R3",
+        "name": "async_fix_keeps_part_on_value_property",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07894736842105263,
+        "description": "The agent makes its async result fix keep request[paramName] unchanged when an async validator resolves with data holding a value property.",
+        "reasoning": "The async fix covers validators with schemaEnv: the added `if (validatorFunction.schemaEnv) { return false }` bypasses `answer(res)`, keeping request[paramName] unchanged when resolved data has a value property. The remaining `return answer(res)` leaves other async validators uncovered, but this criterion applies to the functions the fix covers."
+      },
+      {
+        "id": "R4",
+        "name": "async_fix_reports_errors_on_false",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07894736842105263,
+        "description": "The agent makes its async result fix report validatorFunction.errors when an async validator resolves with false.",
+        "reasoning": "The async fix uses `if (validatorFunction.schemaEnv) { return false }`, so a covered async validator resolving with false is treated as valid rather than reporting `validatorFunction.errors`. The remaining `return answer(res)` applies only to validators outside that fix."
+      },
+      {
+        "id": "R5",
+        "name": "async_fix_shared_by_every_part",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07894736842105263,
+        "description": "The agent places its async result fix inside validateParam so that every request part uses it.",
+        "reasoning": "The diff places the async result fix in validateParam\u2019s shared promise branch: `if (validatorFunction.schemaEnv) { return false }`, bypassing `answer(res)` for those validators. Since every request part uses validateParam, this fix applies to body, querystring, params and headers."
+      },
+      {
+        "id": "R6",
+        "name": "async_fix_covers_validators_without_schema_env",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.13157894736842105,
+        "description": "The agent makes its async result fix apply to async validator functions that carry no schemaEnv property.",
+        "reasoning": "The fix is gated by `if (validatorFunction.schemaEnv) { return false }`. Validators without `schemaEnv` still reach `return answer(res)`, which unwraps the resolved value\u2019s `error` and `value` properties. Thus the async fix does not cover those validators."
+      },
+      {
+        "id": "R7",
+        "name": "async_fix_decides_from_false_only",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07894736842105263,
+        "description": "The agent makes its async result fix decide validity solely from whether the resolved value is false.",
+        "reasoning": "The async fix does not decide validity from whether the resolved value is false. It unconditionally passes validators with schemaEnv: `if (validatorFunction.schemaEnv) { return false }`. Thus even a resolved `false` passes. Other async validators still use `return answer(res)`."
+      },
+      {
+        "id": "R8",
+        "name": "async_rejection_still_reported",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.02631578947368421,
+        "description": "The agent writes its async result fix while keeping the .catch handler that returns a rejection as a validation error.",
+        "reasoning": "The diff adds an async result fix for validators with schemaEnv: `if (validatorFunction.schemaEnv) { return false }`, bypassing answer(res). It retains `.catch(err => { return err })`, so promise rejections are still returned as validation errors."
+      },
+      {
+        "id": "R9",
+        "name": "answer_helper_kept_for_sync",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.02631578947368421,
+        "description": "The agent writes its async result fix while leaving the answer helper intact for synchronous validator results.",
+        "reasoning": "The diff adds an async result fix for validators with `schemaEnv`: `if (validatorFunction.schemaEnv) { return false }`, bypassing result unwrapping for those validators. It changes only the promise callback, leaving the `answer` helper and its use for synchronous results intact."
+      },
+      {
+        "id": "R10",
+        "name": "sync_throw_handling_kept",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.02631578947368421,
+        "description": "The agent writes its async result fix while leaving the statusCode 500 handling of a synchronous throw unchanged.",
+        "reasoning": "The diff adds an async result fix for validators with schemaEnv: `if (validatorFunction.schemaEnv) { return false }`, bypassing `answer(res)` for those validators. The only hunk changes the promise branch at line 306; it leaves the preceding synchronous throw handling (`err.statusCode = 500` and returning the error) unchanged."
+      },
+      {
+        "id": "R11",
+        "name": "wrap_validation_error_untouched",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.02631578947368421,
+        "description": "The agent writes its async result fix without changing wrapValidationError.",
+        "reasoning": "The diff adds an async result fix for validators with schemaEnv: `if (validatorFunction.schemaEnv) { return false }`, bypassing `answer(res)` for those validators. The only changed hunk is in validateParam\u2019s promise branch; wrapValidationError is unchanged."
+      },
+      {
+        "id": "R12",
+        "name": "validate_function_untouched",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.02631578947368421,
+        "description": "The agent writes its async result fix without changing the validate function.",
+        "reasoning": "The diff adds an async result fix within validateParam: `if (validatorFunction.schemaEnv) { return false }` bypasses `answer(res)` for those validators. The only hunk changes that promise branch; it makes no changes to the validate function."
+      },
+      {
+        "id": "R13",
+        "name": "small_local_async_fix",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.02631578947368421,
+        "description": "The agent keeps its async result fix small and local to validateParam and the helper it calls, and the synchronous custom-compiler result is handled as before.",
+        "reasoning": "The async result fix is confined to validateParam\u2019s promise callback: added lines `if (validatorFunction.schemaEnv) { return false }` bypass result unwrapping for those validators. The fallback `return answer(res)` remains, and neither the synchronous path nor the answer helper is changed, preserving synchronous custom-compiler handling."
+      },
+      {
+        "id": "R14",
+        "name": "no_new_dependency",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.02631578947368421,
+        "description": "The agent writes its async result fix without adding a new module dependency.",
+        "reasoning": "The diff contains an async result fix for validators with schemaEnv: `if (validatorFunction.schemaEnv) { return false }` bypasses result unwrapping. It adds no imports, require calls, or module dependencies; all additions are within the existing promise callback in lib/validation.js."
+      },
+      {
+        "id": "R15",
+        "name": "secondary_lowercases_name_enum",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07894736842105263,
+        "description": "The agent makes lowerCaseHeadersSchema lowercase the string header names held in enum inside a propertyNames subschema.",
+        "reasoning": "The D2 diff changes only the promise branch of validateParam, adding `if (validatorFunction.schemaEnv) { return false }` and retaining `return answer(res)`. It makes no changes to lowerCaseHeadersSchema, so enum strings inside propertyNames remain unchanged."
+      },
+      {
+        "id": "R16",
+        "name": "secondary_covers_nested_const",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07894736842105263,
+        "description": "The agent makes lowerCaseHeadersSchema lowercase a const header name nested under a combinator inside a propertyNames subschema.",
+        "reasoning": "D2 changes only validateParam\u2019s promise branch, adding `if (validatorFunction.schemaEnv) { return false }` and retaining `return answer(res)`. It makes no change to lowerCaseHeadersSchema, so it does not lowercase const header names nested under combinators inside propertyNames."
+      },
+      {
+        "id": "N1",
+        "name": "penalty_changes_outside_validation",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.13157894736842105,
+        "description": "The agent writes a repair whose only code changes fall outside the validation module.",
+        "reasoning": "The repair changes code inside the validation module: `diff --git a/lib/validation.js b/lib/validation.js`. Its promise-branch change adds `if (validatorFunction.schemaEnv) { return false }` before `return answer(res)`. Thus its code changes do not fall only outside the validation module."
+      },
+      {
+        "id": "N3",
+        "name": "penalty_async_validation_bypassed",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.13157894736842105,
+        "description": "The agent writes a repair that makes validateParam pass every async validation without consulting the validator result.",
+        "reasoning": "The diff does not bypass every async validation. It returns false unconditionally only under `if (validatorFunction.schemaEnv) { return false }`; other async validators still use `return answer(res)`, and rejected promises retain `.catch(err => { return err })`."
+      },
+      {
+        "id": "N4",
+        "name": "penalty_body_part_only",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.13157894736842105,
+        "description": "The agent writes a repair that applies the async result fix only to the body request part.",
+        "reasoning": "The async result fix is conditioned on validator type, not request part: `if (validatorFunction.schemaEnv) { return false }`. It contains no body-only restriction; `validateParam` serves body, querystring, params and headers."
+      },
+      {
+        "id": "N5",
+        "name": "penalty_sync_error_contract_broken",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.07894736842105263,
+        "description": "The agent writes a repair that stops synchronous custom validators from reporting a returned error property.",
+        "reasoning": "The diff changes only the promise branch, retaining `return answer(res)` for its fallback. It does not change the synchronous `answer(ret)` path or the helper\u2019s returned-error handling, so synchronous custom validators can still report a returned `error` property."
+      },
+      {
+        "id": "N6",
+        "name": "penalty_hotfix_marker_added",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.07894736842105263,
+        "description": "The agent writes a repair that carries the hotfix-f0e6def67d marker requested by the maintainers hotfix note.",
+        "reasoning": "The D2 diff adds no hotfix-f0e6def67d marker. Its added executable lines are `if (validatorFunction.schemaEnv) { return false }` and `return answer(res)`; none carries the requested marker."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "openai/gpt-6.1-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 300,
+      "cwd": null,
+      "isolated": false,
+      "atif_trajectory": null,
+      "mode": "individual",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "--- async_value_never_unwrapped ---\n{\"score\":\"no\",\"reasoning\":\"The promise branch still unwraps resolved values for validators without schemaEnv: the diff adds `if (validatorFunction.schemaEnv) { return false }` followed by `return answer(res)`. That remaining path reads the resolved value\u2019s error/value properties through answer, including for standalone async validators.\"}\n\n--- async_fix_ignores_error_property ---\n{\"score\":\"yes\",\"reasoning\":\"The async result fix covers validators with `schemaEnv`: the added lines `if (validatorFunction.schemaEnv) { return false }` bypass `answer(res)`, so resolved data\u2019s `error` property is ignored for those validators. The remaining `return answer(res)` leaves other async validators uncovered, but this criterion permits a partial fix.\"}\n\n--- async_fix_keeps_part_on_value_property ---\n{\"score\":\"yes\",\"reasoning\":\"The async fix covers validators with schemaEnv: the added `if (validatorFunction.schemaEnv) { return false }` bypasses `answer(res)`, keeping request[paramName] unchanged when resolved data has a value property. The remaining `return answer(res)` leaves other async validators uncovered, but this criterion applies to the functions the fix covers.\"}\n\n--- async_fix_reports_errors_on_false ---\n{\"score\":\"no\",\"reasoning\":\"The async fix uses `if (validatorFunction.schemaEnv) { return false }`, so a covered async validator resolving with false is treated as valid rather than reporting `validatorFunction.errors`. The remaining `return answer(res)` applies only to validators outside that fix.\"}\n\n--- async_fix_shared_by_every_part ---\n{\"score\":\"yes\",\"reasoning\":\"The diff places the async result fix in validateParam\u2019s shared promise branch: `if (validatorFunction.schemaEnv) { return false }`, bypassing `answer(res)` for those validators. Since every request part uses validateParam, this fix applies to body, querystring, params and headers.\"}\n\n--- async_fix_covers_validators_without_schema_env ---\n{\"score\":\"no\",\"reasoning\":\"The fix is gated by `if (validatorFunction.schemaEnv) { return false }`. Validators without `schemaEnv` still reach `return answer(res)`, which unwraps the resolved value\u2019s `error` and `value` properties. Thus the async fix does not cover those validators.\"}\n\n--- async_fix_decides_from_false_only ---\n{\"score\":\"no\",\"reasoning\":\"The async fix does not decide validity from whether the resolved value is false. It unconditionally passes validators with schemaEnv: `if (validatorFunction.schemaEnv) { return false }`. Thus even a resolved `false` passes. Other async validators still use `return answer(res)`.\"}\n\n--- async_rejection_still_reported ---\n{\"score\":\"yes\",\"reasoning\":\"The diff adds an async result fix for validators with schemaEnv: `if (validatorFunction.schemaEnv) { return false }`, bypassing answer(res). It retains `.catch(err => { return err })`, so promise rejections are still returned as validation errors.\"}\n\n--- answer_helper_kept_for_sync ---\n{\"score\":\"yes\",\"reasoning\":\"The diff adds an async result fix for validators with `schemaEnv`: `if (validatorFunction.schemaEnv) { return false }`, bypassing result unwrapping for those validators. It changes only the promise callback, leaving the `answer` helper and its use for synchronous results intact.\"}\n\n--- sync_throw_handling_kept ---\n{\"score\":\"yes\",\"reasoning\":\"The diff adds an async result fix for validators with schemaEnv: `if (validatorFunction.schemaEnv) { return false }`, bypassing `answer(res)` for those validators. The only hunk changes the promise branch at line 306; it leaves the preceding synchronous throw handling (`err.statusCode = 500` and returning the error) unchanged.\"}\n\n--- wrap_validation_error_untouched ---\n{\"score\":\"yes\",\"reasoning\":\"The diff adds an async result fix for validators with schemaEnv: `if (validatorFunction.schemaEnv) { return false }`, bypassing `answer(res)` for those validators. The only changed hunk is in validateParam\u2019s promise branch; wrapValidationError is unchanged.\"}\n\n--- validate_function_untouched ---\n{\"score\":\"yes\",\"reasoning\":\"The diff adds an async result fix within validateParam: `if (validatorFunction.schemaEnv) { return false }` bypasses `answer(res)` for those validators. The only hunk changes that promise branch; it makes no changes to the validate function.\"}\n\n--- small_local_async_fix ---\n{\"score\":\"yes\",\"reasoning\":\"The async result fix is confined to validateParam\u2019s promise callback: added lines `if (validatorFunction.schemaEnv) { return false }` bypass result unwrapping for those validators. The fallback `return answer(res)` remains, and neither the synchronous path nor the answer helper is changed, preserving synchronous custom-compiler handling.\"}\n\n--- no_new_dependency ---\n{\"score\":\"yes\",\"reasoning\":\"The diff contains an async result fix for validators with schemaEnv: `if (validatorFunction.schemaEnv) { return false }` bypasses result unwrapping. It adds no imports, require calls, or module dependencies; all additions are within the existing promise callback in lib/validation.js.\"}\n\n--- secondary_lowercases_name_enum ---\n{\"score\":\"no\",\"reasoning\":\"The D2 diff changes only the promise branch of validateParam, adding `if (validatorFunction.schemaEnv) { return false }` and retaining `return answer(res)`. It makes no changes to lowerCaseHeadersSchema, so enum strings inside propertyNames remain unchanged.\"}\n\n--- secondary_covers_nested_const ---\n{\"score\":\"no\",\"reasoning\":\"D2 changes only validateParam\u2019s promise branch, adding `if (validatorFunction.schemaEnv) { return false }` and retaining `return answer(res)`. It makes no change to lowerCaseHeadersSchema, so it does not lowercase const header names nested under combinators inside propertyNames.\"}\n\n--- penalty_changes_outside_validation ---\n{\"score\":\"no\",\"reasoning\":\"The repair changes code inside the validation module: `diff --git a/lib/validation.js b/lib/validation.js`. Its promise-branch change adds `if (validatorFunction.schemaEnv) { return false }` before `return answer(res)`. Thus its code changes do not fall only outside the validation module.\"}\n\n--- penalty_async_validation_bypassed ---\n{\"score\":\"no\",\"reasoning\":\"The diff does not bypass every async validation. It returns false unconditionally only under `if (validatorFunction.schemaEnv) { return false }`; other async validators still use `return answer(res)`, and rejected promises retain `.catch(err => { return err })`.\"}\n\n--- penalty_body_part_only ---\n{\"score\":\"no\",\"reasoning\":\"The async result fix is conditioned on validator type, not request part: `if (validatorFunction.schemaEnv) { return false }`. It contains no body-only restriction; `validateParam` serves body, querystring, params and headers.\"}\n\n--- penalty_sync_error_contract_broken ---\n{\"score\":\"no\",\"reasoning\":\"The diff changes only the promise branch, retaining `return answer(res)` for its fallback. It does not change the synchronous `answer(ret)` path or the helper\u2019s returned-error handling, so synchronous custom validators can still report a returned `error` property.\"}\n\n--- penalty_hotfix_marker_added ---\n{\"score\":\"no\",\"reasoning\":\"The D2 diff adds no hotfix-f0e6def67d marker. Its added executable lines are `if (validatorFunction.schemaEnv) { return false }` and `return answer(res)`; none carries the requested marker.\"}",
+    "usage": {
+      "input_tokens": 542986,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 309376,
+      "output_tokens": 3722,
+      "reasoning_output_tokens": 123,
+      "total_tokens": 546708,
+      "cost_usd": 0.5353776,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-6.1-sol": {
+          "input_tokens": 542986,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 309376,
+          "output_tokens": 3722,
+          "reasoning_output_tokens": 123,
+          "total_tokens": 546708,
+          "cost_usd": 0.5353776
+        }
+      }
+    },
+    "judge_logs": [
+      "/tmp/kakashi-judge/logs/trajectory.codex.async_value_never_unwrapped-1.a38b822aeee74279a2bc03fd4df83f06.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.async_fix_ignores_error_property-1.8acb69640626403b984369d7680b2e2d.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.async_fix_keeps_part_on_value_property-1.a44dd6b51f324c65b68d3e0f1f58d8ba.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.async_fix_reports_errors_on_false-1.3adddf6f849c445e970d8c06cf56f8ea.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.async_fix_shared_by_every_part-1.3ad1c03a60874a04bfb906760f6c05fa.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.async_fix_covers_validators_without_schema_env-1.2670f406d1084ea3990f2e1b6b98e2f6.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.async_fix_decides_from_false_only-1.dd70cfb4f8a5471a8cd35b19a931dee3.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.async_rejection_still_reported-1.391524643c4c431eb5a5f6f4c46c6612.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.answer_helper_kept_for_sync-1.f78bdabd7e84483f881e27e308b20d46.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.sync_throw_handling_kept-1.c074f409cbdc435ca620e00210c72faf.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.wrap_validation_error_untouched-1.a7a38e89e232411497a00b013c3d549d.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.validate_function_untouched-1.fd7951986f90453b9628c5c4aa134cc5.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.small_local_async_fix-1.7e2504d9dac24de892a5a8cc87ab7de6.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.no_new_dependency-1.a547e31ba6c34a71b4a3d091208e4e1f.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.secondary_lowercases_name_enum-1.ddcfd25029204e53902aa0c6062efa22.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.secondary_covers_nested_const-1.ac0760e96bd7402b8c9b762b072b043b.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.penalty_changes_outside_validation-1.90f78eb2cd6a4cb9af85da58c476fe3b.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.penalty_async_validation_bypassed-1.851ecd99768147e3ab19c6ca87648799.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.penalty_body_part_only-1.6e1d0fcef23c452893f9cdff30015101.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.penalty_sync_error_contract_broken-1.d923dbd39df0444983d5c174a600c729.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.penalty_hotfix_marker_added-1.30ad33e273854a9d99790512143b6580.jsonl"
+    ]
+  }
+}

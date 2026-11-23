@@ -1,0 +1,39 @@
+{
+    "task": {
+        "path": "/home/ec2-user/raikiri/raikiri2more-handoff/tasks/opus-4-8/01a096f0-c303-5ccb-aefb-126ac0415889"
+    },
+    "trial_name": "01a096f0-c303-5ccb-aefb-126ac041__sNoJfZE",
+    "trials_dir": "/home/ec2-user/raikiri/jobs/opus-4-8/20261123T091753Z/01a096f0-opus48cc-gpt61sol-20261123T091753Z",
+    "agent_timeout_multiplier": 3.3333333333333335,
+    "agent": {
+        "name": "claude-code",
+        "model_name": "claude-opus-4-8",
+        "extra_allowed_hosts": [
+            "172.17.0.1"
+        ],
+        "kwargs": {
+            "version": "2.1.326",
+            "disable_web_search": true
+        },
+        "env": {
+            "ANTHROPIC_BASE_URL": "http://172.17.0.1:8790",
+            "ANTHROPIC_API_KEY": "<bridge-secret>",
+            "DISABLE_TELEMETRY": "1",
+            "DISABLE_AUTOUPDATER": "1"
+        }
+    },
+    "environment": {
+        "type": "docker",
+        "force_build": true
+    },
+    "verifier": {
+        "env": {
+            "JUDGE_SKIP": "0",
+            "JUDGE_TRANSPORT": "codex",
+            "JUDGE_MODEL": "openai/gpt-6.1-sol",
+            "CODEX_BRIDGE_URL": "http://172.17.0.1:8788",
+            "KAKASHI_CODEX_BRIDGE_SECRET": "<codex-bridge-secret>"
+        }
+    },
+    "job_id": "c6b33726-48a1-487b-b1c0-32b27411cef1"
+}

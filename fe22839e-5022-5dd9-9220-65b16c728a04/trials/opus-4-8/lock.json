@@ -1,6 +1,6 @@
 {
     "schema_version": 3,
-    "created_at": "2026-11-19T07:57:59.923048Z",
+    "created_at": "2026-11-23T10:11:33.678684Z",
     "harbor": {
         "version": "0.24.0",
         "is_editable": false
@@ -10,14 +10,14 @@
         "max_retries": 0,
         "exclude_exceptions": [
             "RewardFileNotFoundError",
-            "AgentSafetyRefusalError",
-            "ApiUsageLimitError",
-            "VerifierTimeoutError",
-            "ModelNotFoundError",
-            "AgentTimeoutError",
-            "VerifierOutputParseError",
             "AgentAuthenticationError",
-            "RewardFileEmptyError"
+            "AgentSafetyRefusalError",
+            "VerifierOutputParseError",
+            "ApiUsageLimitError",
+            "RewardFileEmptyError",
+            "VerifierTimeoutError",
+            "AgentTimeoutError",
+            "ModelNotFoundError"
         ],
         "wait_multiplier": 1.0,
         "min_wait_sec": 1.0,
@@ -30,26 +30,29 @@
                 "name": "fe22839e-5022-5dd9-9220-65b16c728a04",
                 "version": "1.0.0",
                 "type": "local",
-                "digest": "sha256:de121929898f71504df72add1552f20ead224899c125424c91763a50b7f8267a",
-                "path": "tasks/fe22839e-5022-5dd9-9220-65b16c728a04"
+                "digest": "sha256:6bf1838da25cb93e4cfea7947896a8682cfde37f34a7b3f6ec84bf852270afdb",
+                "path": "/home/ec2-user/raikiri/raikiri2more-handoff/tasks/opus-4-8/fe22839e-5022-5dd9-9220-65b16c728a04"
             },
             "install_only": false,
             "timeout_multiplier": 1.0,
+            "agent_timeout_multiplier": 3.3333333333333335,
             "agent": {
-                "name": "openhands-sdk",
-                "model_name": "anthropic/claude-opus-4-8",
+                "name": "claude-code",
+                "model_name": "claude-opus-4-8",
                 "skills": [],
                 "resume_trajectory": false,
                 "extra_allowed_hosts": [
                     "172.17.0.1"
                 ],
-                "kwargs": {},
+                "kwargs": {
+                    "version": "2.1.326",
+                    "disable_web_search": true
+                },
                 "env": {
-                    "LLM_BASE_URL": "http://172.17.0.1:8790",
-                    "LLM_API_KEY": "4619****7da",
-                    "LLM_NUM_RETRIES": "8",
-                    "LLM_RETRY_MAX_WAIT": "120",
-                    "LLM_TIMEOUT": "1800"
+                    "ANTHROPIC_BASE_URL": "http://172.17.0.1:8790",
+                    "ANTHROPIC_API_KEY": "<bridge-secret>",
+                    "DISABLE_TELEMETRY": "1",
+                    "DISABLE_AUTOUPDATER": "1"
                 },
                 "mcp_servers": []
             },
@@ -57,7 +60,7 @@
             "skills": [],
             "environment": {
                 "type": "docker",
-                "force_build": false,
+                "force_build": true,
                 "delete": true,
                 "stream": false,
                 "cpu_enforcement_policy": "auto",
@@ -67,6 +70,13 @@
                 "extra_allowed_hosts": []
             },
             "verifier": {
+                "env": {
+                    "JUDGE_SKIP": "0",
+                    "JUDGE_TRANSPORT": "codex",
+                    "JUDGE_MODEL": "openai/gpt-6.1-sol",
+                    "CODEX_BRIDGE_URL": "http://172.17.0.1:8788",
+                    "KAKASHI_CODEX_BRIDGE_SECRET": "<codex-bridge-secret>"
+                },
                 "disable": false,
                 "environment_mode": "separate"
             }

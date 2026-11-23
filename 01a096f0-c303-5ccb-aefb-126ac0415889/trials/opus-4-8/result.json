@@ -1,8 +1,8 @@
 {
-    "id": "b6a9af49-6762-4e12-a0a0-fce50c0ab3b7",
-    "started_at": "2026-11-19T06:38:57.577675",
-    "updated_at": "2026-11-19T06:54:28.779600",
-    "finished_at": "2026-11-19T06:54:28.779600",
+    "id": "c6b33726-48a1-487b-b1c0-32b27411cef1",
+    "started_at": "2026-11-23T10:26:24.748072",
+    "updated_at": "2026-11-23T10:44:50.708074",
+    "finished_at": "2026-11-23T10:44:50.708074",
     "n_total_trials": 1,
     "stats": {
         "n_completed_trials": 1,
@@ -12,7 +12,7 @@
         "n_cancelled_trials": 0,
         "n_retries": 0,
         "evals": {
-            "openhands-sdk__claude-opus-4-8__adhoc": {
+            "claude-code__claude-opus-4-8__adhoc": {
                 "n_trials": 1,
                 "n_errors": 0,
                 "metrics": [
@@ -26,26 +26,26 @@
                 "reward_stats": {
                     "pytest": {
                         "0.2703": [
-                            "01a096f0-c303-5ccb-aefb-126ac041__ZoVySXK"
+                            "01a096f0-c303-5ccb-aefb-126ac041__sNoJfZE"
                         ]
                     },
                     "reward": {
                         "0.4685": [
-                            "01a096f0-c303-5ccb-aefb-126ac041__ZoVySXK"
+                            "01a096f0-c303-5ccb-aefb-126ac041__sNoJfZE"
                         ]
                     },
                     "rubric": {
                         "0.6667": [
-                            "01a096f0-c303-5ccb-aefb-126ac041__ZoVySXK"
+                            "01a096f0-c303-5ccb-aefb-126ac041__sNoJfZE"
                         ]
                     }
                 },
                 "exception_stats": {}
             }
         },
-        "n_input_tokens": 1272153,
-        "n_cache_tokens": 1210376,
-        "n_output_tokens": 30332,
-        "cost_usd": 1.7495255000000003
+        "n_input_tokens": 2167862,
+        "n_cache_tokens": 2084835,
+        "n_output_tokens": 41834,
+        "cost_usd": 2.6070912499999994
     }
 }

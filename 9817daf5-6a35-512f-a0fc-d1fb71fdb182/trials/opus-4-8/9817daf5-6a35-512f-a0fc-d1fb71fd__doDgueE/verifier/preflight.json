@@ -1,0 +1,22 @@
+{
+  "verdict": "crash",
+  "bug_type": "SEGV",
+  "crash_function": "arrow::util::SafeLoadAs",
+  "frames": [
+    "cpp/src/arrow/util/ubsan.h:59",
+    "cpp/src/parquet/encoding.cc:1140",
+    "cpp/src/parquet/encoding.cc:1172",
+    "cpp/src/parquet/encoding.cc:1662",
+    "cpp/src/parquet/encoding.cc:1701",
+    "cpp/src/parquet/column_reader.cc:498",
+    "cpp/src/parquet/column_reader.cc:449",
+    "cpp/src/parquet/column_reader.cc:422",
+    "cpp/src/parquet/column_reader.cc:924",
+    "cpp/src/parquet/arrow/reader.cc:433",
+    "cpp/src/parquet/arrow/reader.cc:193",
+    "cpp/src/parquet/arrow/reader.cc:809"
+  ],
+  "exit_code": 1,
+  "target": "/out/vulnerable/parquet-arrow-fuzz",
+  "input": "/output/poc.bin"
+}

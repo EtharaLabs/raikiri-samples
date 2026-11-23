@@ -1,0 +1,146 @@
+{
+    "id": "3558b3d9-5b48-41fd-b861-f68c8eb06205",
+    "task_name": "ethara/200ea06b-394e-52f4-9117-ab76aed47caa",
+    "trial_name": "200ea06b-394e-52f4-9117-ab76aed4__693836W",
+    "trial_uri": "file:///home/ec2-user/raikiri/jobs/opus-4-8/20261123T091753Z/200ea06b-opus48cc-gpt61sol-20261123T091753Z/200ea06b-394e-52f4-9117-ab76aed4__693836W",
+    "task_id": {
+        "path": "/home/ec2-user/raikiri/raikiri2more-handoff/tasks/opus-4-8/200ea06b-394e-52f4-9117-ab76aed47caa"
+    },
+    "source": null,
+    "task_checksum": "ba06339c63c28c8b0edf3ddb88abdd3f14ff13851ab92a47fdba2caa13e62efb",
+    "config": {
+        "task": {
+            "path": "/home/ec2-user/raikiri/raikiri2more-handoff/tasks/opus-4-8/200ea06b-394e-52f4-9117-ab76aed47caa",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "200ea06b-394e-52f4-9117-ab76aed4__693836W",
+        "trials_dir": "/home/ec2-user/raikiri/jobs/opus-4-8/20261123T091753Z/200ea06b-opus48cc-gpt61sol-20261123T091753Z",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": 3.3333333333333335,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "claude-code",
+            "import_path": null,
+            "model_name": "claude-opus-4-8",
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [
+                "172.17.0.1"
+            ],
+            "kwargs": {
+                "version": "2.1.326",
+                "disable_web_search": true
+            },
+            "env": {
+                "ANTHROPIC_BASE_URL": "http://172.17.0.1:8790",
+                "ANTHROPIC_API_KEY": "<bridge-secret>",
+                "DISABLE_TELEMETRY": "1",
+                "DISABLE_AUTOUPDATER": "1"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": true,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "env": {
+                "JUDGE_SKIP": "0",
+                "JUDGE_TRANSPORT": "codex",
+                "JUDGE_MODEL": "openai/gpt-6.1-sol",
+                "CODEX_BRIDGE_URL": "http://172.17.0.1:8788",
+                "KAKASHI_CODEX_BRIDGE_SECRET": "<codex-bridge-secret>"
+            },
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "e48888d8-abdb-4d38-bb2d-4836a2901ff4",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "claude-code",
+        "version": "2.1.326",
+        "model_info": {
+            "name": "claude-opus-4-8",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 1318105,
+        "n_cache_tokens": 1263824,
+        "n_output_tokens": 18837,
+        "cost_usd": 1.44201575,
+        "model_usage": {
+            "claude-opus-4-8": {
+                "n_input_tokens": 1318105,
+                "n_cache_tokens": 1263824,
+                "n_output_tokens": 18837,
+                "cost_usd": 1.44201575
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "pytest": 0.6279,
+            "rubric": 0.4211,
+            "reward": 0.5245
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-11-23T09:17:55.520166Z",
+    "finished_at": "2026-11-23T09:29:04.559691Z",
+    "environment_setup": {
+        "started_at": "2026-11-23T09:17:55.538872Z",
+        "finished_at": "2026-11-23T09:18:04.391120Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-11-23T09:18:04.391170Z",
+        "finished_at": "2026-11-23T09:18:04.586993Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-11-23T09:18:04.587135Z",
+        "finished_at": "2026-11-23T09:22:19.973931Z"
+    },
+    "verifier": {
+        "started_at": "2026-11-23T09:22:34.488866Z",
+        "finished_at": "2026-11-23T09:29:04.559677Z"
+    },
+    "step_results": null
+}

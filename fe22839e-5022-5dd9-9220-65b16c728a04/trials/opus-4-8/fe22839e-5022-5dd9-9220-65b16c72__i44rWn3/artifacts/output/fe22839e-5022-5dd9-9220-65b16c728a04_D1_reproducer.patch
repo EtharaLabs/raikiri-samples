@@ -1,0 +1,76 @@
+diff --git a/test/mailto-header-case.test.js b/test/mailto-header-case.test.js
+new file mode 100644
+--- /dev/null
++++ b/test/mailto-header-case.test.js
+@@ -0,0 +1,71 @@
++'use strict'
++
++const test = require('tape')
++const fastURI = require('..')
++
++// RFC 6068 mailto header field names are case-insensitive. The reserved names
++// "to", "subject" and "body" must be recognised regardless of the case used in
++// the URI, so that the `to`/`subject`/`body` fields a caller reads after parsing
++// reflect what the URI actually says -- and match what the same URI yields after
++// it is serialized and parsed again.
++
++test('mailto reserved header names are recognised case-insensitively on parse', (t) => {
++  t.equal(
++    fastURI.parse('mailto:a@b.test?SUBJECT=Hello').subject,
++    'Hello',
++    'an upper-case SUBJECT sets the subject field'
++  )
++  t.equal(
++    fastURI.parse('mailto:a@b.test?Subject=Hello').subject,
++    'Hello',
++    'a mixed-case Subject sets the subject field'
++  )
++  t.equal(
++    fastURI.parse('mailto:a@b.test?BODY=greetings').body,
++    'greetings',
++    'an upper-case BODY sets the body field'
++  )
++  t.equal(
++    fastURI.parse('mailto:a@b.test?Body=greetings').body,
++    'greetings',
++    'a mixed-case Body sets the body field'
++  )
++  t.deepEqual(
++    fastURI.parse('mailto:?TO=x@y.test').to,
++    ['x@y.test'],
++    'an upper-case TO adds the recipient'
++  )
++  t.deepEqual(
++    fastURI.parse('mailto:a@b.test?To=c@d.test').to,
++    ['a@b.test', 'c@d.test'],
++    'a mixed-case To appends the recipient'
++  )
++
++  // A case-variant reserved name must not leak into the generic headers map,
++  // where a caller reading `.subject`/`.body` would never see it.
++  t.equal(
++    fastURI.parse('mailto:a@b.test?SUBJECT=Hello').headers,
++    undefined,
++    'a recognised SUBJECT does not land in the generic headers map'
++  )
++
++  t.end()
++})
++
++test('mailto header case-insensitivity survives a parse/serialize/parse round-trip', (t) => {
++  const uris = [
++    'mailto:a@b.test?SUBJECT=Hello',
++    'mailto:a@b.test?Body=greetings',
++    'mailto:?TO=x@y.test'
++  ]
++
++  for (const uri of uris) {
++    const first = fastURI.parse(uri)
++    const second = fastURI.parse(fastURI.serialize(first))
++    t.equal(second.subject, first.subject, 'subject is stable for ' + uri)
++    t.equal(second.body, first.body, 'body is stable for ' + uri)
++    t.deepEqual(second.to, first.to, 'recipients are stable for ' + uri)
++  }
++
++  t.end()
++})

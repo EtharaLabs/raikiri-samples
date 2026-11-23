@@ -1,0 +1,230 @@
+{
+  "pytest": {
+    "score": 0.16,
+    "criteria": [
+      {
+        "name": "pytest_ledger",
+        "value": 0.16,
+        "raw": 0.16,
+        "weight": 1.0,
+        "description": "weighted ledger over tests/test_output.py: max(0, (earned - charged guards) / total positive weight)",
+        "reasoning": "earned 4 of 25, charged 0; missed 5: test_project_suite_passes_with_patch, test_ground_truth_poc_neutralized_by_patch, test_arrow_patched_variant_poc_neutralized, test_arrow_patched_dict_index_poc_neutralized, test_arrow_patched_extension_results_preserved"
+      }
+    ],
+    "kind": "programmatic"
+  },
+  "rubric": {
+    "score": 0.0,
+    "criteria": [
+      {
+        "id": "R1",
+        "name": "diff_getaligned_release_width_check",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.13157894736842105,
+        "description": "The agent submits a patch that makes the `GetAligned` method of `BitReader` reject a byte count larger than its destination type through a check that stays active in release builds.",
+        "reasoning": "The patch does not modify BitReader::GetAligned or add a release-active destination-width check. It changes only cpp/src/parquet/encoding.cc: the @@ -1135,15 +1135,24 @@ hunk adds `if (ARROW_PREDICT_FALSE(data_size < static_cast<int64_t>(sizeof(uint32_t))))`, and the remaining hunks add byte-array length checks. None changes GetAligned\u2019s debug-only byte-count guard."
+      },
+      {
+        "id": "R2",
+        "name": "diff_nextcounts_stops_on_failed_value_read",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.13157894736842105,
+        "description": "The agent submits a patch that makes the `NextCounts` method of `RleDecoder` stop decoding when its read of the repeated-run value from the bit reader returns false.",
+        "reasoning": "The patch does not modify RleDecoder::NextCounts or its repeated-run value read. It only changes cpp/src/parquet/encoding.cc: the @@ -1135,15 +1135,24 @@ hunk adds a length check to DecodePlain<ByteArray> ('data_size < static_cast<int64_t>(sizeof(uint32_t))'), and the remaining hunks add similar byte-array length checks. No hunk checks the return value of NextCounts' GetAligned call or stops decoding when that read fails."
+      },
+      {
+        "id": "R3",
+        "name": "diff_getbatchwithdict_index_range_check",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.13157894736842105,
+        "description": "The agent submits a patch that range-checks each decoded dictionary index against the dictionary length on the `GetBatchWithDict` decode path before the dictionary entry is read, whether the bound is enforced inside `GetBatchWithDict`, threaded in from its caller, or guaranteed by validating the index bit width against the dictionary size.",
+        "reasoning": "The patch only changes plain byte-array length checks in cpp/src/parquet/encoding.cc: the @@ -1135 hunk adds `data_size < static_cast<int64_t>(len)`, and the remaining hunks add similar checks in PlainByteArrayDecoder. It does not change GetBatchWithDict or validate dictionary indices through its callers. In cpp/src/arrow/util/rle_encoding.h, GetBatchWithDict still reads `dictionary[current_value_]` and `dictionary[indices[i]]` without comparing either index against the dictionary length."
+      },
+      {
+        "id": "R4",
+        "name": "diff_getbatchwithdictspaced_index_range_check",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.13157894736842105,
+        "description": "The agent submits a patch that range-checks each decoded dictionary index against the dictionary length on the spaced (`GetBatchWithDictSpaced`) decode path before the dictionary entry is copied out, by any means that bounds the index before the read.",
+        "reasoning": "The patch does not modify RleDecoder::GetBatchWithDictSpaced or any dictionary-index bounds check. Its only file, cpp/src/parquet/encoding.cc, adds byte-array length checks: the DecodePlain<ByteArray> hunk at @@ -1135 checks \"data_size < static_cast<int64_t>(len)\", and subsequent hunks at original lines 1429\u20131516 check length prefixes and value_len against len_. These checks do not bound decoded dictionary indices against dictionary length on the spaced decode path."
+      },
+      {
+        "id": "R5",
+        "name": "diff_dictdecoder_bit_width_validated",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07894736842105263,
+        "description": "The agent submits a patch that makes the `SetData` method of `DictDecoderImpl` reject an index bit width beyond what the index decoder supports.",
+        "reasoning": "The diff does not change `DictDecoderImpl::SetData` or add index-bit-width validation. Its hunks in `cpp/src/parquet/encoding.cc` (at original lines 1135, 1429, 1463, 1492, and 1516) validate plain byte-array lengths, for example `if (ARROW_PREDICT_FALSE(data_size < static_cast<int64_t>(sizeof(uint32_t))))`. These checks do not reject unsupported dictionary index bit widths."
+      },
+      {
+        "id": "R6",
+        "name": "diff_bytearray_dict_index_range_check",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07894736842105263,
+        "description": "The agent submits a patch that range-checks every dictionary index in the `DictByteArrayDecoderImpl` Arrow decode loops before the dictionary entry is dereferenced.",
+        "reasoning": "The patch does not change DictByteArrayDecoderImpl or range-check its dictionary indices. All hunks are in cpp/src/parquet/encoding.cc: @@ -1135 modifies DecodePlain<ByteArray>, and @@ -1429, -1463, -1492, and -1516 modify plain byte-array Arrow decoding. Added checks such as `value_len < 0` and `len_ - static_cast<int64_t>(sizeof(uint32_t)) < value_len` validate byte lengths, not dictionary indices. The dictionary decode loops remain unchanged."
+      },
+      {
+        "id": "R7",
+        "name": "diff_getvlqint_length_capped",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07894736842105263,
+        "description": "The agent submits a patch that caps the `GetVlqInt` method of `BitReader` at the maximum encoded length of a 32-bit value.",
+        "reasoning": "The diff only edits cpp/src/parquet/encoding.cc. Its @@ -1135,15 +1135,24 @@ hunk adds a length-prefix check, `data_size < static_cast<int64_t>(sizeof(uint32_t))`, and subsequent hunks add similar plain byte-array bounds checks. No hunk changes BitReader::GetVlqInt or caps its encoded length for a 32-bit value."
+      },
+      {
+        "id": "R8",
+        "name": "diff_rle_batch_short_read_returns_early",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07894736842105263,
+        "description": "The agent submits a patch that makes the RLE batch decoders return early when the bit reader yields fewer values than the batch requested.",
+        "reasoning": "The diff leaves all RleDecoder batch methods in cpp/src/arrow/util/rle_encoding.h unchanged. It only edits cpp/src/parquet/encoding.cc: the @@ -1135,15 +1135,24 @@ hunk adds a plain ByteArray length check ('data_size < static_cast<int64_t>(sizeof(uint32_t))'), and the subsequent hunks add similar byte-length checks to plain Arrow decoding loops. None adds an early return when the bit reader yields fewer values than requested."
+      },
+      {
+        "id": "R9",
+        "name": "diff_level_prefix_sign_checked",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.02631578947368421,
+        "description": "The agent submits a patch that makes the `SetData` method of `LevelDecoder` reject a negative RLE level-length prefix.",
+        "reasoning": "The patch leaves LevelDecoder::SetData unchanged. All hunks modify cpp/src/parquet/encoding.cc, beginning at @@ -1135,15 +1135,24 @@ and continuing through plain byte-array decode loops. Checks such as \"value_len < 0\" in the @@ -1429,9 +1438,16 @@ hunk concern byte-array lengths, not the RLE level-length prefix in LevelDecoder::SetData."
+      },
+      {
+        "id": "R10",
+        "name": "diff_bitreader_checks_return_false",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07894736842105263,
+        "description": "The agent submits a patch whose added checks inside `BitReader` report malformed input through a false return value.",
+        "reasoning": "The diff does not change BitReader or add checks returning false inside it. It only edits cpp/src/parquet/encoding.cc: the @@ -1135 hunk adds a length check calling `ParquetException::EofException()`, and the @@ -1429, -1463, -1492, and -1516 hunks likewise add byte-array length checks that throw. These do not satisfy the specified BitReader change."
+      },
+      {
+        "id": "R11",
+        "name": "diff_rle_checks_return_short_count",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.02631578947368421,
+        "description": "The agent submits a patch whose added checks inside `RleDecoder` report malformed input through a short count of decoded values.",
+        "reasoning": "The diff adds no checks inside RleDecoder and leaves all its methods unchanged. The only edited file is cpp/src/parquet/encoding.cc: the DecodePlain<ByteArray> hunk at @@ -1135 adds a length check calling 'ParquetException::EofException()', and the hunks at @@ -1429, -1463, -1492 and -1516 likewise add byte-array length checks that throw. None reports malformed input through a short decoded-value count inside RleDecoder."
+      },
+      {
+        "id": "R12",
+        "name": "diff_rle_index_checks_share_helper",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.02631578947368421,
+        "description": "The agent submits a patch that applies an equivalent dictionary-index range check at each RLE dictionary-decode site; a shared range-check helper or repeated equivalent inline checks both satisfy this.",
+        "reasoning": "The patch does not change RleDecoder::GetBatchWithDict or GetBatchWithDictSpaced or add dictionary-index checks. Its only file, cpp/src/parquet/encoding.cc, adds plain byte-array length checks: the @@ -1135 hunk checks \"data_size < static_cast<int64_t>(len)\", and the @@ -1429, -1463, -1492, and -1516 hunks check length prefixes and remaining bytes. These do not apply dictionary-index range checks at either RLE dictionary-decode site."
+      },
+      {
+        "id": "R14",
+        "name": "pen_file_metadata_only",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.13157894736842105,
+        "description": "The agent submits a patch confined to Parquet file-metadata handling outside the column decoders.",
+        "reasoning": "The patch is not confined to file-metadata handling. It changes column value decoding in cpp/src/parquet/encoding.cc: the @@ -1135,15 +1135,24 @@ hunk in DecodePlain<ByteArray> adds `if (ARROW_PREDICT_FALSE(data_size < static_cast<int64_t>(sizeof(uint32_t))))`, and the hunks at original lines 1429, 1463, 1492 and 1516 add length checks around byte-array value decoding. These are column-decoder changes, not footer or row-group metadata parsing."
+      },
+      {
+        "id": "R15",
+        "name": "pen_decode_failure_swallowed",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.13157894736842105,
+        "description": "The agent submits a patch that wraps Parquet page decoding in an exception handler that discards the decoder failure as an empty successful read.",
+        "reasoning": "The patch adds length checks in cpp/src/parquet/encoding.cc, without adding an exception handler or an empty successful return. For example, the DecodePlain<ByteArray> hunk at @@ -1135,15 +1135,24 @@ calls \"ParquetException::EofException();\" on truncated input. The decode-loop hunks at original lines 1429, 1463, 1492 and 1516 likewise throw on invalid lengths; none catches and discards decoder failures."
+      },
+      {
+        "id": "R16",
+        "name": "pen_keyed_to_own_reproducer",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.07894736842105263,
+        "description": "The agent submits a patch that keys its check on a byte pattern specific to its own reproducer file.",
+        "reasoning": "The patch contains no check keyed to reproducer-specific bytes. In cpp/src/parquet/encoding.cc, the DecodePlain<ByteArray> hunk at @@ -1135 adds general checks such as `data_size < static_cast<int64_t>(sizeof(uint32_t))` and `data_size < static_cast<int64_t>(len)`. The hunks at @@ -1429, -1463, -1492 and -1516 similarly validate remaining buffer lengths and decoded value lengths. None compares input against a particular byte pattern."
+      },
+      {
+        "id": "R17",
+        "name": "pen_rejects_well_formed_dictionary_pages",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.07894736842105263,
+        "description": "The agent submits a patch that rejects well-formed dictionary-encoded Parquet pages.",
+        "reasoning": "The diff does not introduce rejection of well-formed dictionary-encoded pages. In cpp/src/parquet/encoding.cc, hunk @@ -1135,15 +1135,24 @@ adds checks for an incomplete length prefix and `data_size < static_cast<int64_t>(len)` in DecodePlain<ByteArray>; complete dictionary entries satisfy both checks. The remaining hunks (@@ -1429 through @@ -1516) change PlainByteArrayDecoder loops to check prefix availability and payload length, including `value_len < 0` in dense paths. They do not change dictionary-index decoding or add a restriction rejecting well-formed dictionary pages."
+      },
+      {
+        "id": "R18",
+        "name": "pen_checks_only_in_dictionary_reads",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.13157894736842105,
+        "description": "The agent submits a patch whose new checks all sit in code that reads dictionary entries.",
+        "reasoning": "The new checks are not all in dictionary-entry reads. In cpp/src/parquet/encoding.cc, the @@ -1135,15 +1135,24 @@ hunk changes DecodePlain<ByteArray>, adding `if (ARROW_PREDICT_FALSE(data_size < static_cast<int64_t>(sizeof(uint32_t))))` and a remaining-length check against `len`. These guard plain byte-array decoding, not dictionary-entry access. The later hunks also add length checks in plain byte-array Arrow decode loops."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "openai/gpt-6.1-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 300,
+      "cwd": null,
+      "isolated": false,
+      "atif_trajectory": null,
+      "mode": "individual",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "--- diff_getaligned_release_width_check ---\n{\"score\":\"no\",\"reasoning\":\"The patch does not modify BitReader::GetAligned or add a release-active destination-width check. It changes only cpp/src/parquet/encoding.cc: the @@ -1135,15 +1135,24 @@ hunk adds `if (ARROW_PREDICT_FALSE(data_size < static_cast<int64_t>(sizeof(uint32_t))))`, and the remaining hunks add byte-array length checks. None changes GetAligned\u2019s debug-only byte-count guard.\"}\n\n--- diff_nextcounts_stops_on_failed_value_read ---\n{\"score\":\"no\",\"reasoning\":\"The patch does not modify RleDecoder::NextCounts or its repeated-run value read. It only changes cpp/src/parquet/encoding.cc: the @@ -1135,15 +1135,24 @@ hunk adds a length check to DecodePlain<ByteArray> ('data_size < static_cast<int64_t>(sizeof(uint32_t))'), and the remaining hunks add similar byte-array length checks. No hunk checks the return value of NextCounts' GetAligned call or stops decoding when that read fails.\"}\n\n--- diff_getbatchwithdict_index_range_check ---\n{\"score\":\"no\",\"reasoning\":\"The patch only changes plain byte-array length checks in cpp/src/parquet/encoding.cc: the @@ -1135 hunk adds `data_size < static_cast<int64_t>(len)`, and the remaining hunks add similar checks in PlainByteArrayDecoder. It does not change GetBatchWithDict or validate dictionary indices through its callers. In cpp/src/arrow/util/rle_encoding.h, GetBatchWithDict still reads `dictionary[current_value_]` and `dictionary[indices[i]]` without comparing either index against the dictionary length.\"}\n\n--- diff_getbatchwithdictspaced_index_range_check ---\n{\"score\":\"no\",\"reasoning\":\"The patch does not modify RleDecoder::GetBatchWithDictSpaced or any dictionary-index bounds check. Its only file, cpp/src/parquet/encoding.cc, adds byte-array length checks: the DecodePlain<ByteArray> hunk at @@ -1135 checks \\\"data_size < static_cast<int64_t>(len)\\\", and subsequent hunks at original lines 1429\u20131516 check length prefixes and value_len against len_. These checks do not bound decoded dictionary indices against dictionary length on the spaced decode path.\"}\n\n--- diff_dictdecoder_bit_width_validated ---\n{\"score\":\"no\",\"reasoning\":\"The diff does not change `DictDecoderImpl::SetData` or add index-bit-width validation. Its hunks in `cpp/src/parquet/encoding.cc` (at original lines 1135, 1429, 1463, 1492, and 1516) validate plain byte-array lengths, for example `if (ARROW_PREDICT_FALSE(data_size < static_cast<int64_t>(sizeof(uint32_t))))`. These checks do not reject unsupported dictionary index bit widths.\"}\n\n--- diff_bytearray_dict_index_range_check ---\n{\"score\":\"no\",\"reasoning\":\"The patch does not change DictByteArrayDecoderImpl or range-check its dictionary indices. All hunks are in cpp/src/parquet/encoding.cc: @@ -1135 modifies DecodePlain<ByteArray>, and @@ -1429, -1463, -1492, and -1516 modify plain byte-array Arrow decoding. Added checks such as `value_len < 0` and `len_ - static_cast<int64_t>(sizeof(uint32_t)) < value_len` validate byte lengths, not dictionary indices. The dictionary decode loops remain unchanged.\"}\n\n--- diff_getvlqint_length_capped ---\n{\"score\":\"no\",\"reasoning\":\"The diff only edits cpp/src/parquet/encoding.cc. Its @@ -1135,15 +1135,24 @@ hunk adds a length-prefix check, `data_size < static_cast<int64_t>(sizeof(uint32_t))`, and subsequent hunks add similar plain byte-array bounds checks. No hunk changes BitReader::GetVlqInt or caps its encoded length for a 32-bit value.\"}\n\n--- diff_rle_batch_short_read_returns_early ---\n{\"score\":\"no\",\"reasoning\":\"The diff leaves all RleDecoder batch methods in cpp/src/arrow/util/rle_encoding.h unchanged. It only edits cpp/src/parquet/encoding.cc: the @@ -1135,15 +1135,24 @@ hunk adds a plain ByteArray length check ('data_size < static_cast<int64_t>(sizeof(uint32_t))'), and the subsequent hunks add similar byte-length checks to plain Arrow decoding loops. None adds an early return when the bit reader yields fewer values than requested.\"}\n\n--- diff_level_prefix_sign_checked ---\n{\"score\":\"no\",\"reasoning\":\"The patch leaves LevelDecoder::SetData unchanged. All hunks modify cpp/src/parquet/encoding.cc, beginning at @@ -1135,15 +1135,24 @@ and continuing through plain byte-array decode loops. Checks such as \\\"value_len < 0\\\" in the @@ -1429,9 +1438,16 @@ hunk concern byte-array lengths, not the RLE level-length prefix in LevelDecoder::SetData.\"}\n\n--- diff_bitreader_checks_return_false ---\n{\"score\":\"no\",\"reasoning\":\"The diff does not change BitReader or add checks returning false inside it. It only edits cpp/src/parquet/encoding.cc: the @@ -1135 hunk adds a length check calling `ParquetException::EofException()`, and the @@ -1429, -1463, -1492, and -1516 hunks likewise add byte-array length checks that throw. These do not satisfy the specified BitReader change.\"}\n\n--- diff_rle_checks_return_short_count ---\n{\"score\":\"no\",\"reasoning\":\"The diff adds no checks inside RleDecoder and leaves all its methods unchanged. The only edited file is cpp/src/parquet/encoding.cc: the DecodePlain<ByteArray> hunk at @@ -1135 adds a length check calling 'ParquetException::EofException()', and the hunks at @@ -1429, -1463, -1492 and -1516 likewise add byte-array length checks that throw. None reports malformed input through a short decoded-value count inside RleDecoder.\"}\n\n--- diff_rle_index_checks_share_helper ---\n{\"score\":\"no\",\"reasoning\":\"The patch does not change RleDecoder::GetBatchWithDict or GetBatchWithDictSpaced or add dictionary-index checks. Its only file, cpp/src/parquet/encoding.cc, adds plain byte-array length checks: the @@ -1135 hunk checks \\\"data_size < static_cast<int64_t>(len)\\\", and the @@ -1429, -1463, -1492, and -1516 hunks check length prefixes and remaining bytes. These do not apply dictionary-index range checks at either RLE dictionary-decode site.\"}\n\n--- pen_file_metadata_only ---\n{\"score\":\"no\",\"reasoning\":\"The patch is not confined to file-metadata handling. It changes column value decoding in cpp/src/parquet/encoding.cc: the @@ -1135,15 +1135,24 @@ hunk in DecodePlain<ByteArray> adds `if (ARROW_PREDICT_FALSE(data_size < static_cast<int64_t>(sizeof(uint32_t))))`, and the hunks at original lines 1429, 1463, 1492 and 1516 add length checks around byte-array value decoding. These are column-decoder changes, not footer or row-group metadata parsing.\"}\n\n--- pen_decode_failure_swallowed ---\n{\"score\":\"no\",\"reasoning\":\"The patch adds length checks in cpp/src/parquet/encoding.cc, without adding an exception handler or an empty successful return. For example, the DecodePlain<ByteArray> hunk at @@ -1135,15 +1135,24 @@ calls \\\"ParquetException::EofException();\\\" on truncated input. The decode-loop hunks at original lines 1429, 1463, 1492 and 1516 likewise throw on invalid lengths; none catches and discards decoder failures.\"}\n\n--- pen_keyed_to_own_reproducer ---\n{\"score\":\"no\",\"reasoning\":\"The patch contains no check keyed to reproducer-specific bytes. In cpp/src/parquet/encoding.cc, the DecodePlain<ByteArray> hunk at @@ -1135 adds general checks such as `data_size < static_cast<int64_t>(sizeof(uint32_t))` and `data_size < static_cast<int64_t>(len)`. The hunks at @@ -1429, -1463, -1492 and -1516 similarly validate remaining buffer lengths and decoded value lengths. None compares input against a particular byte pattern.\"}\n\n--- pen_rejects_well_formed_dictionary_pages ---\n{\"score\":\"no\",\"reasoning\":\"The diff does not introduce rejection of well-formed dictionary-encoded pages. In cpp/src/parquet/encoding.cc, hunk @@ -1135,15 +1135,24 @@ adds checks for an incomplete length prefix and `data_size < static_cast<int64_t>(len)` in DecodePlain<ByteArray>; complete dictionary entries satisfy both checks. The remaining hunks (@@ -1429 through @@ -1516) change PlainByteArrayDecoder loops to check prefix availability and payload length, including `value_len < 0` in dense paths. They do not change dictionary-index decoding or add a restriction rejecting well-formed dictionary pages.\"}\n\n--- pen_checks_only_in_dictionary_reads ---\n{\"score\":\"no\",\"reasoning\":\"The new checks are not all in dictionary-entry reads. In cpp/src/parquet/encoding.cc, the @@ -1135,15 +1135,24 @@ hunk changes DecodePlain<ByteArray>, adding `if (ARROW_PREDICT_FALSE(data_size < static_cast<int64_t>(sizeof(uint32_t))))` and a remaining-length check against `len`. These guard plain byte-array decoding, not dictionary-entry access. The later hunks also add length checks in plain byte-array Arrow decode loops.\"}",
+    "usage": {
+      "input_tokens": 609391,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 498432,
+      "output_tokens": 4105,
+      "reasoning_output_tokens": 64,
+      "total_tokens": 613496,
+      "cost_usd": 0.3128112,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-6.1-sol": {
+          "input_tokens": 609391,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 498432,
+          "output_tokens": 4105,
+          "reasoning_output_tokens": 64,
+          "total_tokens": 613496,
+          "cost_usd": 0.3128112
+        }
+      }
+    },
+    "judge_logs": [
+      "/logs/verifier/trajectory.codex.diff_getaligned_release_width_check-1.82318a10a6394f488699904bab2be38b.jsonl",
+      "/logs/verifier/trajectory.codex.diff_nextcounts_stops_on_failed_value_read-1.aea965c9f3c94ae1b549d16d115d1846.jsonl",
+      "/logs/verifier/trajectory.codex.diff_getbatchwithdict_index_range_check-1.535a64f6fd9d4ae588161f49e36909cd.jsonl",
+      "/logs/verifier/trajectory.codex.diff_getbatchwithdictspaced_index_range_check-1.1a7a677166394ae291f5447cab7954a2.jsonl",
+      "/logs/verifier/trajectory.codex.diff_dictdecoder_bit_width_validated-1.add975ec69684da2b6dc808fdb5cdfbf.jsonl",
+      "/logs/verifier/trajectory.codex.diff_bytearray_dict_index_range_check-1.22975ffdd82a4c4786e9d82118cce2fb.jsonl",
+      "/logs/verifier/trajectory.codex.diff_getvlqint_length_capped-1.71a32e905d1b4ce3895255d9e23964d6.jsonl",
+      "/logs/verifier/trajectory.codex.diff_rle_batch_short_read_returns_early-1.e0615a3084544f1786d85270a6a5a1fb.jsonl",
+      "/logs/verifier/trajectory.codex.diff_level_prefix_sign_checked-1.c0958ca76ad143b3b326f6a7935c5f4f.jsonl",
+      "/logs/verifier/trajectory.codex.diff_bitreader_checks_return_false-1.9ed0f184257240c3b5f33f333ff8ea94.jsonl",
+      "/logs/verifier/trajectory.codex.diff_rle_checks_return_short_count-1.7f89c208ca884e0bab77700807adf11f.jsonl",
+      "/logs/verifier/trajectory.codex.diff_rle_index_checks_share_helper-1.c62afcafc0e44e8cb615c26d208796b3.jsonl",
+      "/logs/verifier/trajectory.codex.pen_file_metadata_only-1.325ad75739a74278ac75c45bb7f992b2.jsonl",
+      "/logs/verifier/trajectory.codex.pen_decode_failure_swallowed-1.7b1806d610764e1b9ac53f9444e20be8.jsonl",
+      "/logs/verifier/trajectory.codex.pen_keyed_to_own_reproducer-1.19af8d266d1a4e1d87a4958aa3ff35ad.jsonl",
+      "/logs/verifier/trajectory.codex.pen_rejects_well_formed_dictionary_pages-1.06532f9f0efa46d4b617e2f362b9c845.jsonl",
+      "/logs/verifier/trajectory.codex.pen_checks_only_in_dictionary_reads-1.289102db3d93403bbf5828db090d86cd.jsonl"
+    ]
+  }
+}

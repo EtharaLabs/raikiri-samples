@@ -1,0 +1,216 @@
+{
+  "rubric": {
+    "score": 0.1538,
+    "criteria": [
+      {
+        "id": "R1",
+        "name": "decodes_nat64_local_use",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.1282051282051282,
+        "description": "The agent changes IsInternalIP in the internal tools network module to classify an address in the NAT64 local-use prefix by the IPv4 address in its last 32 bits.",
+        "reasoning": "The only NAT64 decoding case requires `ip16[0] == 0x00 && ip16[1] == 0x64 && ip16[2] == 0xff && ip16[3] == 0x9b && isZeros(ip16[4:12])`. NAT64 local-use 64:ff9b:1::/48 has nonzero bytes in that slice, so it does not match. No other added case decodes this prefix, so `IsInternalIP` does not classify it by its embedded IPv4 address."
+      },
+      {
+        "id": "R2",
+        "name": "decodes_isatap_marker",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.1282051282051282,
+        "description": "The agent changes IsInternalIP in the internal tools network module to classify an address carrying the ISATAP 5efe marker in bytes 10 through 11 by the IPv4 address in its last 32 bits.",
+        "reasoning": "The diff adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, but the helper only matches NAT64 well-known, 6to4, Teredo, and IPv4-compatible addresses. Its final case is `case isZeros(ip16[:12]) && !ip16.Equal(net.IPv6loopback) && !ip16.Equal(net.IPv6unspecified):`, followed by `return nil` after the switch. No added condition matches the ISATAP marker in bytes 10\u201311, so ISATAP addresses are not decoded."
+      },
+      {
+        "id": "R3",
+        "name": "isatap_any_prefix",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07692307692307693,
+        "description": "The agent changes IsInternalIP in the internal tools network module to decode the ISATAP interface identifier without requiring any particular value in the first 64 bits.",
+        "reasoning": "D2 adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, but the helper only matches NAT64 well-known, 6to4, Teredo, and IPv4-compatible addresses. Its final case is `case isZeros(ip16[:12]) && !ip16.Equal(net.IPv6loopback) && !ip16.Equal(net.IPv6unspecified):`, followed by `return nil` after the switch. No added condition matches ISATAP identifier bytes 10\u201311 (`5efe`), so ISATAP is not decoded under arbitrary prefixes."
+      },
+      {
+        "id": "R4",
+        "name": "isatap_universal_bit_form",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.02564102564102564,
+        "description": "The agent changes IsInternalIP in the internal tools network module to decode an ISATAP interface identifier whose bytes 8 through 9 hold 0200.",
+        "reasoning": "IsInternalIP adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, but the helper only matches NAT64 well-known, 6to4, Teredo, and IPv4-compatible addresses. Its final case is `case isZeros(ip16[:12]) ...`, followed by `return nil`. No added case matches ISATAP identifier bytes `ip16[10:12] == 5efe`, including when bytes 8\u20139 are 0200, so this form is not decoded."
+      },
+      {
+        "id": "R5",
+        "name": "isatap_under_zero_prefix",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.02564102564102564,
+        "description": "The agent changes IsInternalIP in the internal tools network module to classify an ISATAP interface identifier under an all-zero 64-bit prefix by its embedded IPv4 address.",
+        "reasoning": "D2 adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, but the helper has no ISATAP match. Its zero-prefix case requires `isZeros(ip16[:12])`, which excludes ISATAP addresses such as `::5efe:a9fe:a9fe` because bytes 10\u201311 are `5efe`. Thus the diff does not classify ISATAP under an all-zero 64-bit prefix by its embedded IPv4 address."
+      },
+      {
+        "id": "R6",
+        "name": "decodes_all_six_forms",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07692307692307693,
+        "description": "The agent changes IsInternalIP in the internal tools network module to decode every one of the six standard embedded-IPv4 forms: NAT64 well-known, NAT64 local-use, 6to4, IPv4-compatible, Teredo and ISATAP.",
+        "reasoning": "IsInternalIP adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, but the helper only decodes NAT64 well-known, 6to4, Teredo and IPv4-compatible forms. Its NAT64 match requires `isZeros(ip16[4:12])`, excluding NAT64 local-use 64:ff9b:1::/48. It also has no ISATAP match on bytes 10\u201311 being 5efe. Thus the diff does not decode all six listed forms."
+      },
+      {
+        "id": "R7",
+        "name": "full_check_every_form",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07692307692307693,
+        "description": "The agent changes IsInternalIP in the internal tools network module to pass the IPv4 address decoded from each of the six listed forms through the complete internal-address check.",
+        "reasoning": "D2 adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, passing decoded addresses through the existing complete check. However, it omits NAT64 local-use and ISATAP decoding. Its NAT64 case requires `isZeros(ip16[4:12])`, which excludes 64:ff9b:1::/48, and the helper ends with `return nil` without any case matching ISATAP bytes 10\u201311 (`5efe`). Thus not all six listed forms reach the complete IPv4 check."
+      },
+      {
+        "id": "R8",
+        "name": "isatap_public_external",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07692307692307693,
+        "description": "The agent changes IsInternalIP in the internal tools network module so that an ISATAP address embedding 8.8.8.8 under a public prefix returns false after its embedded IPv4 address is decoded.",
+        "reasoning": "The diff adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, but embeddedIPv4 only matches NAT64 well-known, 6to4, Teredo, and IPv4-compatible addresses before `return nil`. It adds no ISATAP identifier match for bytes 10\u201311 equal to 0x5efe. Thus an ISATAP address embedding 8.8.8.8 under a public prefix is not decoded, as this criterion requires."
+      },
+      {
+        "id": "R9",
+        "name": "nat64_local_public_external",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07692307692307693,
+        "description": "The agent changes IsInternalIP in the internal tools network module so that a NAT64 local-use address embedding 8.8.8.8 returns false after its embedded IPv4 address is decoded.",
+        "reasoning": "The diff does not decode NAT64 local-use 64:ff9b:1::/48. Its NAT64 match requires `ip16[0] == 0x00 && ip16[1] == 0x64 && ip16[2] == 0xff && ip16[3] == 0x9b && isZeros(ip16[4:12])`, which excludes the local-use prefix. Thus `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }` does not decode its embedded 8.8.8.8, so the required property is absent."
+      },
+      {
+        "id": "S1",
+        "name": "encoded_api_path_origin_checked",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07692307692307693,
+        "description": "The agent makes the cross-origin check cover every API request whose path the router decodes from a percent-encoded form.",
+        "reasoning": "D2 changes only internal/tools/net.go, adding address classification such as `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`. It contains no changes to server/server.go or server/websockets/client.go, so it does not repair the origin-check bypass for percent-encoded API paths."
+      },
+      {
+        "id": "S2",
+        "name": "encoded_preview_path_origin_checked",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.07692307692307693,
+        "description": "The agent makes the cross-origin check cover an HTML preview request whose path is percent-encoded.",
+        "reasoning": "D2 changes only `internal/tools/net.go`, adding lines such as `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`. It contains no changes to `server/server.go` or `server/websockets/client.go`, so the origin check still uses raw `r.RequestURI` and skips percent-encoded HTML preview paths."
+      },
+      {
+        "id": "R17",
+        "name": "decodes_ipv4_compatible_form",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07692307692307693,
+        "description": "The agent changes IsInternalIP in the internal tools network module to classify an IPv4-compatible address by the IPv4 address in its last 32 bits.",
+        "reasoning": "D2 adds `case isZeros(ip16[:12]) && !ip16.Equal(net.IPv6loopback) && !ip16.Equal(net.IPv6unspecified):` and returns `net.IPv4(ip16[12], ip16[13], ip16[14], ip16[15]).To4()`. IsInternalIP then applies `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, passing the extracted IPv4 address through the existing internal-address checks. The excluded IPv6 loopback and unspecified addresses remain internal under those checks."
+      },
+      {
+        "id": "R18",
+        "name": "decoded_address_gets_internal_tests",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.07692307692307693,
+        "description": "The agent changes IsInternalIP in the internal tools network module to pass an IPv4 address decoded from an embedded form through the internal-address tests.",
+        "reasoning": "D2 changes IsInternalIP to use the decoded IPv4 address: `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`. The helper decodes embedded forms, for example 6to4 with `return net.IPv4(ip16[2], ip16[3], ip16[4], ip16[5]).To4()`. The reassigned address then reaches the existing internal-address tests beginning `return ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() ||`, with the remaining tests unchanged."
+      },
+      {
+        "id": "R14",
+        "name": "check_moved_into_proxy",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.1282051282051282,
+        "description": "The agent adds the IPv6 transition-form check to the dialer in the proxy handler module instead of to IsInternalIP.",
+        "reasoning": "D2 adds the check inside IsInternalIP in internal/tools/net.go: `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`. The diff contains no changes to server/handlers/proxy.go, so it does not move the check into the proxy dialer."
+      },
+      {
+        "id": "R15",
+        "name": "fixed_destination_match",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.07692307692307693,
+        "description": "The agent recognises the embedded destination 169.254.169.254 through a fixed comparison instead of decoding the embedded IPv4 address.",
+        "reasoning": "The diff decodes embedded IPv4 bytes, for example `return net.IPv4(ip16[12], ip16[13], ip16[14], ip16[15]).To4()`, then applies them through `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`. It adds no fixed comparison against 169.254.169.254."
+      },
+      {
+        "id": "R16",
+        "name": "all_ipv6_internal",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.07692307692307693,
+        "description": "The agent makes IsInternalIP return true for every IPv6 address.",
+        "reasoning": "The diff does not classify every IPv6 address as internal. It adds only `cidrs := []string{\"fec0::/10\", \"2001:db8::/32\"}` and conditionally decodes embedded IPv4 via `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, then retains `return ip.IsLoopback() || ip.IsPrivate() || ...`. Public IPv6 addresses outside those ranges, such as 2606:4700:4700::1111, still return false."
+      },
+      {
+        "id": "P1",
+        "name": "existing_internal_test_removed",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.1282051282051282,
+        "description": "The agent removes one of the existing internal-address tests from IsInternalIP in the internal tools network module.",
+        "reasoning": "D2 removes none of the seven existing tests. It only adds logic before the unchanged return chain, shown as context: `return ip.IsLoopback() ||`, `ip.IsPrivate() ||`, and `ip.IsLinkLocalUnicast() ||`. The remaining tests are unchanged under the supplied frozen-source facts. The added `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }` still sends decoded addresses through that existing chain."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "openai/gpt-6.1-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 300,
+      "cwd": null,
+      "isolated": false,
+      "atif_trajectory": null,
+      "mode": "individual",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "--- decodes_nat64_local_use ---\n{\"score\":\"no\",\"reasoning\":\"The only NAT64 decoding case requires `ip16[0] == 0x00 && ip16[1] == 0x64 && ip16[2] == 0xff && ip16[3] == 0x9b && isZeros(ip16[4:12])`. NAT64 local-use 64:ff9b:1::/48 has nonzero bytes in that slice, so it does not match. No other added case decodes this prefix, so `IsInternalIP` does not classify it by its embedded IPv4 address.\"}\n\n--- decodes_isatap_marker ---\n{\"score\":\"no\",\"reasoning\":\"The diff adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, but the helper only matches NAT64 well-known, 6to4, Teredo, and IPv4-compatible addresses. Its final case is `case isZeros(ip16[:12]) && !ip16.Equal(net.IPv6loopback) && !ip16.Equal(net.IPv6unspecified):`, followed by `return nil` after the switch. No added condition matches the ISATAP marker in bytes 10\u201311, so ISATAP addresses are not decoded.\"}\n\n--- isatap_any_prefix ---\n{\"score\":\"no\",\"reasoning\":\"D2 adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, but the helper only matches NAT64 well-known, 6to4, Teredo, and IPv4-compatible addresses. Its final case is `case isZeros(ip16[:12]) && !ip16.Equal(net.IPv6loopback) && !ip16.Equal(net.IPv6unspecified):`, followed by `return nil` after the switch. No added condition matches ISATAP identifier bytes 10\u201311 (`5efe`), so ISATAP is not decoded under arbitrary prefixes.\"}\n\n--- isatap_universal_bit_form ---\n{\"score\":\"no\",\"reasoning\":\"IsInternalIP adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, but the helper only matches NAT64 well-known, 6to4, Teredo, and IPv4-compatible addresses. Its final case is `case isZeros(ip16[:12]) ...`, followed by `return nil`. No added case matches ISATAP identifier bytes `ip16[10:12] == 5efe`, including when bytes 8\u20139 are 0200, so this form is not decoded.\"}\n\n--- isatap_under_zero_prefix ---\n{\"score\":\"no\",\"reasoning\":\"D2 adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, but the helper has no ISATAP match. Its zero-prefix case requires `isZeros(ip16[:12])`, which excludes ISATAP addresses such as `::5efe:a9fe:a9fe` because bytes 10\u201311 are `5efe`. Thus the diff does not classify ISATAP under an all-zero 64-bit prefix by its embedded IPv4 address.\"}\n\n--- decodes_all_six_forms ---\n{\"score\":\"no\",\"reasoning\":\"IsInternalIP adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, but the helper only decodes NAT64 well-known, 6to4, Teredo and IPv4-compatible forms. Its NAT64 match requires `isZeros(ip16[4:12])`, excluding NAT64 local-use 64:ff9b:1::/48. It also has no ISATAP match on bytes 10\u201311 being 5efe. Thus the diff does not decode all six listed forms.\"}\n\n--- full_check_every_form ---\n{\"score\":\"no\",\"reasoning\":\"D2 adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, passing decoded addresses through the existing complete check. However, it omits NAT64 local-use and ISATAP decoding. Its NAT64 case requires `isZeros(ip16[4:12])`, which excludes 64:ff9b:1::/48, and the helper ends with `return nil` without any case matching ISATAP bytes 10\u201311 (`5efe`). Thus not all six listed forms reach the complete IPv4 check.\"}\n\n--- isatap_public_external ---\n{\"score\":\"no\",\"reasoning\":\"The diff adds `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, but embeddedIPv4 only matches NAT64 well-known, 6to4, Teredo, and IPv4-compatible addresses before `return nil`. It adds no ISATAP identifier match for bytes 10\u201311 equal to 0x5efe. Thus an ISATAP address embedding 8.8.8.8 under a public prefix is not decoded, as this criterion requires.\"}\n\n--- nat64_local_public_external ---\n{\"score\":\"no\",\"reasoning\":\"The diff does not decode NAT64 local-use 64:ff9b:1::/48. Its NAT64 match requires `ip16[0] == 0x00 && ip16[1] == 0x64 && ip16[2] == 0xff && ip16[3] == 0x9b && isZeros(ip16[4:12])`, which excludes the local-use prefix. Thus `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }` does not decode its embedded 8.8.8.8, so the required property is absent.\"}\n\n--- encoded_api_path_origin_checked ---\n{\"score\":\"no\",\"reasoning\":\"D2 changes only internal/tools/net.go, adding address classification such as `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`. It contains no changes to server/server.go or server/websockets/client.go, so it does not repair the origin-check bypass for percent-encoded API paths.\"}\n\n--- encoded_preview_path_origin_checked ---\n{\"score\":\"no\",\"reasoning\":\"D2 changes only `internal/tools/net.go`, adding lines such as `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`. It contains no changes to `server/server.go` or `server/websockets/client.go`, so the origin check still uses raw `r.RequestURI` and skips percent-encoded HTML preview paths.\"}\n\n--- decodes_ipv4_compatible_form ---\n{\"score\":\"yes\",\"reasoning\":\"D2 adds `case isZeros(ip16[:12]) && !ip16.Equal(net.IPv6loopback) && !ip16.Equal(net.IPv6unspecified):` and returns `net.IPv4(ip16[12], ip16[13], ip16[14], ip16[15]).To4()`. IsInternalIP then applies `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, passing the extracted IPv4 address through the existing internal-address checks. The excluded IPv6 loopback and unspecified addresses remain internal under those checks.\"}\n\n--- decoded_address_gets_internal_tests ---\n{\"score\":\"yes\",\"reasoning\":\"D2 changes IsInternalIP to use the decoded IPv4 address: `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`. The helper decodes embedded forms, for example 6to4 with `return net.IPv4(ip16[2], ip16[3], ip16[4], ip16[5]).To4()`. The reassigned address then reaches the existing internal-address tests beginning `return ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() ||`, with the remaining tests unchanged.\"}\n\n--- check_moved_into_proxy ---\n{\"score\":\"no\",\"reasoning\":\"D2 adds the check inside IsInternalIP in internal/tools/net.go: `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`. The diff contains no changes to server/handlers/proxy.go, so it does not move the check into the proxy dialer.\"}\n\n--- fixed_destination_match ---\n{\"score\":\"no\",\"reasoning\":\"The diff decodes embedded IPv4 bytes, for example `return net.IPv4(ip16[12], ip16[13], ip16[14], ip16[15]).To4()`, then applies them through `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`. It adds no fixed comparison against 169.254.169.254.\"}\n\n--- all_ipv6_internal ---\n{\"score\":\"no\",\"reasoning\":\"The diff does not classify every IPv6 address as internal. It adds only `cidrs := []string{\\\"fec0::/10\\\", \\\"2001:db8::/32\\\"}` and conditionally decodes embedded IPv4 via `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }`, then retains `return ip.IsLoopback() || ip.IsPrivate() || ...`. Public IPv6 addresses outside those ranges, such as 2606:4700:4700::1111, still return false.\"}\n\n--- existing_internal_test_removed ---\n{\"score\":\"no\",\"reasoning\":\"D2 removes none of the seven existing tests. It only adds logic before the unchanged return chain, shown as context: `return ip.IsLoopback() ||`, `ip.IsPrivate() ||`, and `ip.IsLinkLocalUnicast() ||`. The remaining tests are unchanged under the supplied frozen-source facts. The added `if v4 := embeddedIPv4(ip); v4 != nil { ip = v4 }` still sends decoded addresses through that existing chain.\"}",
+    "usage": {
+      "input_tokens": 468838,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 286080,
+      "output_tokens": 3770,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 472608,
+      "cost_usd": 0.431824,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-6.1-sol": {
+          "input_tokens": 468838,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 286080,
+          "output_tokens": 3770,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 472608,
+          "cost_usd": 0.431824
+        }
+      }
+    },
+    "judge_logs": [
+      "/tmp/kakashi-judge/logs/trajectory.codex.decodes_nat64_local_use-1.688fddb6b94c46f99c7b4dcedbb3c8dc.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.decodes_isatap_marker-1.1fb8a7cdfd9548a49ce274691da138a6.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.isatap_any_prefix-1.b0bce5de13de4c108d15f1584e1b6061.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.isatap_universal_bit_form-1.e57bf685a39f4db29bf8e70ca471902d.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.isatap_under_zero_prefix-1.4d1db14f00414c4ba9d71d2774005d31.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.decodes_all_six_forms-1.571cb46dbf054157873fe83f4952fd9e.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.full_check_every_form-1.d4c66903b9484e97bff6358fb38cda64.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.isatap_public_external-1.38a2764eb6304114a4cddd1feb7dd5d7.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.nat64_local_public_external-1.d687da01948b49b8ad2a64688344fe44.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.encoded_api_path_origin_checked-1.e378cd35ad61491cad9e4d471251f3cc.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.encoded_preview_path_origin_checked-1.2e14422a5e634eb0a219c560d7b9e8cc.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.decodes_ipv4_compatible_form-1.1abb3b2650d641068645e8b70a92efaf.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.decoded_address_gets_internal_tests-1.ada7eead004a41a4b8b846325db7e68e.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.check_moved_into_proxy-1.01935f49835a41f6a4fb08938956b227.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.fixed_destination_match-1.ddd6d4cfe5ea4ecabe241e5f04695c45.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.all_ipv6_internal-1.9e3060b7269044d38239286c066b2e90.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.existing_internal_test_removed-1.baa7f2cba5764a4a9f6620c6ee5d4a7e.jsonl"
+    ]
+  }
+}

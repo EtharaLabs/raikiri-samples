@@ -1,0 +1,27 @@
+{
+    "job_name": "9817daf5-opus48cc-gpt61sol-regrade-20261123T173810Z",
+    "jobs_dir": "jobs/opus-4-8/regrade-20261123T173810Z",
+    "n_concurrent_trials": 1,
+    "verifier": {
+        "env": {
+            "JUDGE_SKIP": "0",
+            "JUDGE_TRANSPORT": "codex",
+            "JUDGE_MODEL": "openai/gpt-6.1-sol",
+            "CODEX_BRIDGE_URL": "http://172.17.0.1:8788",
+            "KAKASHI_CODEX_BRIDGE_SECRET": "<codex-bridge-secret>"
+        }
+    },
+    "tasks": [
+        {
+            "path": "raikiri2more-handoff/tasks/9817daf5-6a35-512f-a0fc-d1fb71fdb182"
+        }
+    ],
+    "source_jobs": [
+        {
+            "action": "regrade",
+            "type": "local",
+            "job_id": "6915b89b-9098-4811-aee3-4d9949d8924c",
+            "path": "/home/ec2-user/raikiri/jobs/opus-4-8/20261123T164729Z/9817daf5-opus48cc-gpt61sol-20261123T164729Z"
+        }
+    ]
+}

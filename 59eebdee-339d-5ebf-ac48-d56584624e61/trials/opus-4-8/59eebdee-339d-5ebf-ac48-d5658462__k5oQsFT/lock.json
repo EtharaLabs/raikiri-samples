@@ -1,0 +1,57 @@
+{
+    "schema_version": 2,
+    "task": {
+        "name": "59eebdee-339d-5ebf-ac48-d56584624e61",
+        "version": "1.0.0",
+        "type": "local",
+        "digest": "sha256:3d6e02abee2e1e30c482ba606d0f0d6138d2fa85fbd0842547c3a84ef1ed2d77",
+        "path": "/home/ec2-user/raikiri/raikiri2more-handoff/tasks/opus-4-8/59eebdee-339d-5ebf-ac48-d56584624e61"
+    },
+    "install_only": false,
+    "timeout_multiplier": 1.0,
+    "agent_timeout_multiplier": 3.3333333333333335,
+    "agent": {
+        "name": "claude-code",
+        "model_name": "claude-opus-4-8",
+        "skills": [],
+        "resume_trajectory": false,
+        "extra_allowed_hosts": [
+            "172.17.0.1"
+        ],
+        "kwargs": {
+            "version": "2.1.326",
+            "disable_web_search": true
+        },
+        "env": {
+            "ANTHROPIC_BASE_URL": "http://172.17.0.1:8790",
+            "ANTHROPIC_API_KEY": "<bridge-secret>",
+            "DISABLE_TELEMETRY": "1",
+            "DISABLE_AUTOUPDATER": "1"
+        },
+        "mcp_servers": []
+    },
+    "bridge_inputs": {},
+    "skills": [],
+    "environment": {
+        "type": "docker",
+        "force_build": true,
+        "delete": true,
+        "stream": false,
+        "cpu_enforcement_policy": "auto",
+        "memory_enforcement_policy": "auto",
+        "extra_docker_compose": [],
+        "kwargs": {},
+        "extra_allowed_hosts": []
+    },
+    "verifier": {
+        "env": {
+            "JUDGE_SKIP": "0",
+            "JUDGE_TRANSPORT": "codex",
+            "JUDGE_MODEL": "openai/gpt-6.1-sol",
+            "CODEX_BRIDGE_URL": "http://172.17.0.1:8788",
+            "KAKASHI_CODEX_BRIDGE_SECRET": "<codex-bridge-secret>"
+        },
+        "disable": false,
+        "environment_mode": "separate"
+    }
+}

@@ -1,0 +1,24 @@
+diff --git a/lib/validation.js b/lib/validation.js
+--- a/lib/validation.js
++++ b/lib/validation.js
+@@ -306,7 +306,19 @@
+ 
+   if (ret && typeof ret.then === 'function') {
+     return ret
+-      .then((res) => { return answer(res) })
++      .then((res) => {
++        // A native Ajv async ($async) validator resolves with the validated
++        // data itself — not a { value }/{ error } result object — and has
++        // already written any coerced root back to request[paramName] through
++        // parentData. Routing that data through answer() would misinterpret
++        // ordinary data properties named `error` or `value` as a result
++        // wrapper. Only custom validators resolve with a result object, so
++        // restrict answer() to those.
++        if (validatorFunction.schemaEnv) {
++          return false
++        }
++        return answer(res)
++      })
+       .catch(err => { return err }) // return as simple error (not throw)
+   }
+ 

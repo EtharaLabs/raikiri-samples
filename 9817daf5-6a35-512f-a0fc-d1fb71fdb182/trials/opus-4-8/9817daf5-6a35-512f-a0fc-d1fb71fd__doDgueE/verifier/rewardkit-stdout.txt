@@ -1,0 +1,3 @@
+pytest: 0.16
+rubric: 0.0
+reward: 0.08

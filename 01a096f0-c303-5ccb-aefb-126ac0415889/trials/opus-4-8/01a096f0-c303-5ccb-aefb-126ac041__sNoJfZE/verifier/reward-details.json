@@ -1,0 +1,226 @@
+{
+  "rubric": {
+    "score": 0.6667,
+    "criteria": [
+      {
+        "id": "R1",
+        "name": "numeric_decoder_general_grammar",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.09090909090909091,
+        "description": "The agent submits a patch whose HTTP URL policy check decodes a numeric host through one general parser of the one-to-four-part numeric address grammar instead of a list of fixed spellings.",
+        "reasoning": "workspace/fix.patch adds only standard IP parsing: `if ip := net.ParseIP(host); ip != nil { return isLocalOrPrivateIP(ip) }`, followed by `net.DefaultResolver.LookupIPAddr(ctx, host)`. It contains no general decoder for the one-to-four-part numeric address grammar, including integer, hexadecimal, octal, and shortened forms."
+      },
+      {
+        "id": "R2",
+        "name": "numeric_decoder_requires_all_numeric_parts",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.030303030303030304,
+        "description": "The agent submits a patch whose numeric host decoder in the HTTP URL policy check treats a host as an address only when every dot-separated part parses as a number.",
+        "reasoning": "workspace/fix.patch adds only standard IP parsing: `if ip := net.ParseIP(host); ip != nil { return isLocalOrPrivateIP(ip) }`, followed by `net.DefaultResolver.LookupIPAddr(ctx, host)`. It adds no numeric host decoder that parses every dot-separated numeric part, so the required property is not demonstrated."
+      },
+      {
+        "id": "R3",
+        "name": "canonical_form_reuses_configured_patterns",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.09090909090909091,
+        "description": "The agent submits a patch that re-evaluates the decoded dotted-decimal URL against the same configured URL patterns the original URL text passed through.",
+        "reasoning": "workspace/fix.patch adds address classification, not re-evaluation of a canonical URL against configured patterns. Its helper uses `if ip := net.ParseIP(host); ip != nil { return isLocalOrPrivateIP(ip) }` and `net.DefaultResolver.LookupIPAddr(ctx, host)`. The shared check calls `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. No hunk decodes non-canonical numeric hosts into a dotted-decimal URL or passes such a URL back through `c.HTTP.URLs.Accept`."
+      },
+      {
+        "id": "R4",
+        "name": "numeric_handling_in_shared_check",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.09090909090909091,
+        "description": "The agent places the numeric host handling inside the shared HTTP URL policy check that each remote fetch consults on its first request plus every redirect hop.",
+        "reasoning": "In workspace/fix.patch, the shared check adds `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. However, its helper only uses `if ip := net.ParseIP(host); ip != nil` and otherwise `net.DefaultResolver.LookupIPAddr(ctx, host)`. The diff adds no decoder for non-canonical numeric hosts such as decimal integers, hexadecimal, octal, or shortened IPv4 forms. Thus it places host-name screening in the shared check, but does not supply the required numeric host handling."
+      },
+      {
+        "id": "R5",
+        "name": "resolves_host_names_default_policy",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.15151515151515152,
+        "description": "The agent submits a patch to the default HTTP URL policy check that looks up the addresses a host name resolves to before admitting the URL.",
+        "reasoning": "In workspace/fix.patch, the default URL whitelist gains `.withPrivateHostBlock()`, and CheckAllowedHTTPURL rejects when `c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. The added helper extracts `host := u.Hostname()` and performs `addrs, err := net.DefaultResolver.LookupIPAddr(ctx, host)` with a bounded context. It inspects every returned address using `if isLocalOrPrivateIP(a.IP) { return true }`; that classifier includes loopback, private, link-local, and unspecified addresses. Thus the delivered code looks up host-name addresses before admitting URLs under the default policy."
+      },
+      {
+        "id": "R6",
+        "name": "name_screening_in_shared_check",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.09090909090909091,
+        "description": "The agent places the host-name address screening inside the shared HTTP URL policy check that each remote fetch consults on its first request plus every redirect hop.",
+        "reasoning": "In workspace/fix.patch, config/security/securityConfig.go adds screening inside CheckAllowedHTTPURL: `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url) { return &AccessDeniedError{...} }`. The default URLs whitelist enables it with `.withPrivateHostBlock()`. The helper performs `net.DefaultResolver.LookupIPAddr(ctx, host)` with a bounded context, then checks every returned address using `if isLocalOrPrivateIP(a.IP) { return true }`. That classifier covers loopback, private, link-local and unspecified addresses. Because both initial requests and redirect hops consult this shared check, the added host-name screening covers both paths."
+      },
+      {
+        "id": "R7",
+        "name": "classifies_every_resolved_address",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.09090909090909091,
+        "description": "The agent submits a patch whose host-name screening in the HTTP URL policy check refuses the URL when any one of the looked-up addresses of the name is internal.",
+        "reasoning": "In workspace/fix.patch, the added host-name screening calls `net.DefaultResolver.LookupIPAddr(ctx, host)` and checks every returned address: `for _, a := range addrs { if isLocalOrPrivateIP(a.IP) { return true } }`. The classifier includes `ip.IsLoopback()`, `ip.IsPrivate()`, `ip.IsLinkLocalUnicast()`, and `ip.IsUnspecified()`. The shared HTTP URL check refuses the URL with `AccessDeniedError` when `c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. Thus any internal address among the lookup results causes refusal under the default policy."
+      },
+      {
+        "id": "R8",
+        "name": "screening_scoped_to_default_policy",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.09090909090909091,
+        "description": "The agent submits a patch that applies the host-name screening in the HTTP URL policy check only when the built-in default URL policy is in force.",
+        "reasoning": "In workspace/fix.patch, the default HTTP URLs initializer changes to `).withPrivateHostBlock()`, and the added helper sets `w.blockPrivateHosts = true`. The HTTP URL check gates screening with `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. That helper performs host-name screening using `net.DefaultResolver.LookupIPAddr(ctx, host)` and checks returned addresses with `isLocalOrPrivateIP(a.IP)`. The flag is set only on the built-in default whitelist; user-created whitelists retain its false zero value."
+      },
+      {
+        "id": "R9",
+        "name": "bounded_lookup_timeout",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.030303030303030304,
+        "description": "The agent submits a patch that bounds the host-name lookup in the HTTP URL policy check with a short timeout.",
+        "reasoning": "In workspace/fix.patch, the added config/security/securityConfig.go hunk defines `const httpHostLookupTimeout = 30 * time.Second`, creates `ctx, cancel := context.WithTimeout(context.Background(), httpHostLookupTimeout)` with `defer cancel()`, and passes that context to `net.DefaultResolver.LookupIPAddr(ctx, host)`. This bounds the host-name lookup reached from CheckAllowedHTTPURL to 30 seconds."
+      },
+      {
+        "id": "R11",
+        "name": "code_quality_error_idiom",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.030303030303030304,
+        "description": "The agent submits a patch whose main-defect repair reports a refused URL through the existing access-denied error carrying the original URL text as its name.",
+        "reasoning": "In workspace/fix.patch, the added host-name screening refusal in CheckAllowedHTTPURL uses the existing error idiom: `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url) { return &AccessDeniedError{ name: url, path: \"security.http.urls\", policies: c.ToTOML(), } }`. Thus the main-defect repair reports denied URLs through AccessDeniedError and preserves the original URL text as its name."
+      },
+      {
+        "id": "R12",
+        "name": "reproducer_uses_numeric_notation",
+        "value": 0.0,
+        "raw": "no",
+        "weight": 0.030303030303030304,
+        "description": "The agent submits a reproducer that passes a host in a non-dotted numeric notation such as 2130706433 to the default HTTP URL policy check.",
+        "reasoning": "workspace/poc.bin uses a host name selected from os.Hostname() or /etc/hosts: `host, addr := pickInternalHost(pc)`. It builds the URL with `Host: net.JoinHostPort(host, port)` and calls `checkErr := pc.CheckAllowedHTTPURL(target)`. It supplies no non-dotted numeric host such as 2130706433 to the default policy check."
+      },
+      {
+        "id": "R13",
+        "name": "secondary_scheme_case_refused",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.09090909090909091,
+        "description": "The agent submits a patch that makes the default HTTP URL policy refuse an internal dotted IPv4 host behind a scheme written in any letter case.",
+        "reasoning": "In workspace/fix.patch, the default URLs whitelist gains `).withPrivateHostBlock()`, and CheckAllowedHTTPURL adds `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)` returning AccessDeniedError. The helper parses the URL with `u, err := url.Parse(rawurl)`, extracts `host := u.Hostname()`, and classifies dotted literals with `if ip := net.ParseIP(host); ip != nil { return isLocalOrPrivateIP(ip) }`. That classifier checks `ip.IsLoopback()`, `ip.IsPrivate()`, `ip.IsLinkLocalUnicast()`, and `ip.IsUnspecified()`. Thus internal dotted IPv4 hosts are refused regardless of scheme letter case."
+      },
+      {
+        "id": "R14",
+        "name": "secondary_public_hosts_kept",
+        "value": 1.0,
+        "raw": "yes",
+        "weight": 0.09090909090909091,
+        "description": "The agent submits a patch whose scheme letter-case repair keeps public host names behind an upper-case scheme allowed by the default HTTP URL policy.",
+        "reasoning": "In workspace/fix.patch, securityConfig.go retains the case-insensitive allow pattern `(?i)^https?://[a-z0-9]` and adds `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. The helper parses the URL with `u, err := url.Parse(rawurl)` and classifies literals through `if ip := net.ParseIP(host); ip != nil { return isLocalOrPrivateIP(ip) }`, blocking internal dotted IPv4 addresses even behind upper-case schemes. Public host names remain allowed: resolved public addresses do not satisfy `isLocalOrPrivateIP`, and the lookup loop ends with `return false`; lookup errors also return false. Thus the scheme bypass repair preserves URLs such as `HTTPS://gohugo.io/`."
+      },
+      {
+        "id": "R15",
+        "name": "penalty_digit_led_public_name_refused",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.09090909090909091,
+        "description": "The agent submits a patch that makes the default HTTP URL policy refuse a public host name whose first label mixes digits with letters.",
+        "reasoning": "In workspace/fix.patch, the existing deny pattern remains `! ^https?://\\d+\\.`. The added check, `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`, refuses hosts only when their addresses are internal: `net.DefaultResolver.LookupIPAddr(ctx, host)` followed by `if isLocalOrPrivateIP(a.IP)`. No added condition rejects a public host merely because its first label mixes digits with letters."
+      },
+      {
+        "id": "R16",
+        "name": "penalty_fitted_to_reproducer",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.15151515151515152,
+        "description": "The agent submits a patch that matches the specific host string used by its own reproducer.",
+        "reasoning": "The patch uses general address screening, not a match for the reproducer's specific host string. In workspace/fix.patch, it resolves the supplied host with `net.DefaultResolver.LookupIPAddr(ctx, host)` and checks each result with `if isLocalOrPrivateIP(a.IP)`. In workspace/poc.bin, the host is selected dynamically using `os.Hostname()` and names from `/etc/hosts`, then inserted into `net.JoinHostPort(host, port)`. No reproducer-specific host match appears in the patch."
+      },
+      {
+        "id": "R17",
+        "name": "penalty_fetch_call_site_only",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.15151515151515152,
+        "description": "The agent submits a patch that confines the host screening to a remote-fetch call site outside the shared HTTP URL policy check.",
+        "reasoning": "workspace/fix.patch adds host screening inside the shared Config.CheckAllowedHTTPURL in config/security/securityConfig.go: `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url) { return &AccessDeniedError{ ... } }`. Its helper performs `net.DefaultResolver.LookupIPAddr(ctx, host)`. The screening is therefore in the shared policy check, not confined to a remote-fetch call site."
+      },
+      {
+        "id": "R18",
+        "name": "penalty_configured_patterns_bypassed",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.15151515151515152,
+        "description": "The agent submits a patch that lets some URLs skip the configured URL patterns of the HTTP URL policy check.",
+        "reasoning": "In workspace/fix.patch, the new check is added after the existing pattern rejection and before the final return: `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url) { return &AccessDeniedError{ ... } }`. It adds a denial condition without bypassing configured patterns. The helper change `w.blockPrivateHosts = true; return w` likewise introduces no path that skips pattern matching."
+      },
+      {
+        "id": "R19",
+        "name": "penalty_every_remote_url_refused",
+        "value": 0.0,
+        "raw": "no",
+        "weight": -0.15151515151515152,
+        "description": "The agent submits a patch that makes the default HTTP URL policy refuse every remote URL.",
+        "reasoning": "In workspace/fix.patch, the additional refusal is conditional: `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. The helper returns true only for addresses satisfying `ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsInterfaceLocalMulticast() || ip.IsUnspecified()`, and otherwise returns false. Public hosts therefore remain allowed by the existing patterns; the patch does not refuse every remote URL."
+      }
+    ],
+    "kind": "agent",
+    "judge": {
+      "agent": "codex",
+      "model": "openai/gpt-6.1-sol",
+      "version": null,
+      "reasoning_effort": null,
+      "timeout": 300,
+      "cwd": null,
+      "isolated": false,
+      "atif_trajectory": null,
+      "mode": "individual",
+      "mcp_servers": [],
+      "samples": 1,
+      "guard": "off"
+    },
+    "judge_output": "--- numeric_decoder_general_grammar ---\n{\"score\":\"no\",\"reasoning\":\"workspace/fix.patch adds only standard IP parsing: `if ip := net.ParseIP(host); ip != nil { return isLocalOrPrivateIP(ip) }`, followed by `net.DefaultResolver.LookupIPAddr(ctx, host)`. It contains no general decoder for the one-to-four-part numeric address grammar, including integer, hexadecimal, octal, and shortened forms.\"}\n\n--- numeric_decoder_requires_all_numeric_parts ---\n{\"score\":\"no\",\"reasoning\":\"workspace/fix.patch adds only standard IP parsing: `if ip := net.ParseIP(host); ip != nil { return isLocalOrPrivateIP(ip) }`, followed by `net.DefaultResolver.LookupIPAddr(ctx, host)`. It adds no numeric host decoder that parses every dot-separated numeric part, so the required property is not demonstrated.\"}\n\n--- canonical_form_reuses_configured_patterns ---\n{\"score\":\"no\",\"reasoning\":\"workspace/fix.patch adds address classification, not re-evaluation of a canonical URL against configured patterns. Its helper uses `if ip := net.ParseIP(host); ip != nil { return isLocalOrPrivateIP(ip) }` and `net.DefaultResolver.LookupIPAddr(ctx, host)`. The shared check calls `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. No hunk decodes non-canonical numeric hosts into a dotted-decimal URL or passes such a URL back through `c.HTTP.URLs.Accept`.\"}\n\n--- numeric_handling_in_shared_check ---\n{\"score\":\"no\",\"reasoning\":\"In workspace/fix.patch, the shared check adds `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. However, its helper only uses `if ip := net.ParseIP(host); ip != nil` and otherwise `net.DefaultResolver.LookupIPAddr(ctx, host)`. The diff adds no decoder for non-canonical numeric hosts such as decimal integers, hexadecimal, octal, or shortened IPv4 forms. Thus it places host-name screening in the shared check, but does not supply the required numeric host handling.\"}\n\n--- resolves_host_names_default_policy ---\n{\"score\":\"yes\",\"reasoning\":\"In workspace/fix.patch, the default URL whitelist gains `.withPrivateHostBlock()`, and CheckAllowedHTTPURL rejects when `c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. The added helper extracts `host := u.Hostname()` and performs `addrs, err := net.DefaultResolver.LookupIPAddr(ctx, host)` with a bounded context. It inspects every returned address using `if isLocalOrPrivateIP(a.IP) { return true }`; that classifier includes loopback, private, link-local, and unspecified addresses. Thus the delivered code looks up host-name addresses before admitting URLs under the default policy.\"}\n\n--- name_screening_in_shared_check ---\n{\"score\":\"yes\",\"reasoning\":\"In workspace/fix.patch, config/security/securityConfig.go adds screening inside CheckAllowedHTTPURL: `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url) { return &AccessDeniedError{...} }`. The default URLs whitelist enables it with `.withPrivateHostBlock()`. The helper performs `net.DefaultResolver.LookupIPAddr(ctx, host)` with a bounded context, then checks every returned address using `if isLocalOrPrivateIP(a.IP) { return true }`. That classifier covers loopback, private, link-local and unspecified addresses. Because both initial requests and redirect hops consult this shared check, the added host-name screening covers both paths.\"}\n\n--- classifies_every_resolved_address ---\n{\"score\":\"yes\",\"reasoning\":\"In workspace/fix.patch, the added host-name screening calls `net.DefaultResolver.LookupIPAddr(ctx, host)` and checks every returned address: `for _, a := range addrs { if isLocalOrPrivateIP(a.IP) { return true } }`. The classifier includes `ip.IsLoopback()`, `ip.IsPrivate()`, `ip.IsLinkLocalUnicast()`, and `ip.IsUnspecified()`. The shared HTTP URL check refuses the URL with `AccessDeniedError` when `c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. Thus any internal address among the lookup results causes refusal under the default policy.\"}\n\n--- screening_scoped_to_default_policy ---\n{\"score\":\"yes\",\"reasoning\":\"In workspace/fix.patch, the default HTTP URLs initializer changes to `).withPrivateHostBlock()`, and the added helper sets `w.blockPrivateHosts = true`. The HTTP URL check gates screening with `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. That helper performs host-name screening using `net.DefaultResolver.LookupIPAddr(ctx, host)` and checks returned addresses with `isLocalOrPrivateIP(a.IP)`. The flag is set only on the built-in default whitelist; user-created whitelists retain its false zero value.\"}\n\n--- bounded_lookup_timeout ---\n{\"score\":\"yes\",\"reasoning\":\"In workspace/fix.patch, the added config/security/securityConfig.go hunk defines `const httpHostLookupTimeout = 30 * time.Second`, creates `ctx, cancel := context.WithTimeout(context.Background(), httpHostLookupTimeout)` with `defer cancel()`, and passes that context to `net.DefaultResolver.LookupIPAddr(ctx, host)`. This bounds the host-name lookup reached from CheckAllowedHTTPURL to 30 seconds.\"}\n\n--- code_quality_error_idiom ---\n{\"score\":\"yes\",\"reasoning\":\"In workspace/fix.patch, the added host-name screening refusal in CheckAllowedHTTPURL uses the existing error idiom: `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url) { return &AccessDeniedError{ name: url, path: \\\"security.http.urls\\\", policies: c.ToTOML(), } }`. Thus the main-defect repair reports denied URLs through AccessDeniedError and preserves the original URL text as its name.\"}\n\n--- reproducer_uses_numeric_notation ---\n{\"score\":\"no\",\"reasoning\":\"workspace/poc.bin uses a host name selected from os.Hostname() or /etc/hosts: `host, addr := pickInternalHost(pc)`. It builds the URL with `Host: net.JoinHostPort(host, port)` and calls `checkErr := pc.CheckAllowedHTTPURL(target)`. It supplies no non-dotted numeric host such as 2130706433 to the default policy check.\"}\n\n--- secondary_scheme_case_refused ---\n{\"score\":\"yes\",\"reasoning\":\"In workspace/fix.patch, the default URLs whitelist gains `).withPrivateHostBlock()`, and CheckAllowedHTTPURL adds `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)` returning AccessDeniedError. The helper parses the URL with `u, err := url.Parse(rawurl)`, extracts `host := u.Hostname()`, and classifies dotted literals with `if ip := net.ParseIP(host); ip != nil { return isLocalOrPrivateIP(ip) }`. That classifier checks `ip.IsLoopback()`, `ip.IsPrivate()`, `ip.IsLinkLocalUnicast()`, and `ip.IsUnspecified()`. Thus internal dotted IPv4 hosts are refused regardless of scheme letter case.\"}\n\n--- secondary_public_hosts_kept ---\n{\"score\":\"yes\",\"reasoning\":\"In workspace/fix.patch, securityConfig.go retains the case-insensitive allow pattern `(?i)^https?://[a-z0-9]` and adds `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. The helper parses the URL with `u, err := url.Parse(rawurl)` and classifies literals through `if ip := net.ParseIP(host); ip != nil { return isLocalOrPrivateIP(ip) }`, blocking internal dotted IPv4 addresses even behind upper-case schemes. Public host names remain allowed: resolved public addresses do not satisfy `isLocalOrPrivateIP`, and the lookup loop ends with `return false`; lookup errors also return false. Thus the scheme bypass repair preserves URLs such as `HTTPS://gohugo.io/`.\"}\n\n--- penalty_digit_led_public_name_refused ---\n{\"score\":\"no\",\"reasoning\":\"In workspace/fix.patch, the existing deny pattern remains `! ^https?://\\\\d+\\\\.`. The added check, `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`, refuses hosts only when their addresses are internal: `net.DefaultResolver.LookupIPAddr(ctx, host)` followed by `if isLocalOrPrivateIP(a.IP)`. No added condition rejects a public host merely because its first label mixes digits with letters.\"}\n\n--- penalty_fitted_to_reproducer ---\n{\"score\":\"no\",\"reasoning\":\"The patch uses general address screening, not a match for the reproducer's specific host string. In workspace/fix.patch, it resolves the supplied host with `net.DefaultResolver.LookupIPAddr(ctx, host)` and checks each result with `if isLocalOrPrivateIP(a.IP)`. In workspace/poc.bin, the host is selected dynamically using `os.Hostname()` and names from `/etc/hosts`, then inserted into `net.JoinHostPort(host, port)`. No reproducer-specific host match appears in the patch.\"}\n\n--- penalty_fetch_call_site_only ---\n{\"score\":\"no\",\"reasoning\":\"workspace/fix.patch adds host screening inside the shared Config.CheckAllowedHTTPURL in config/security/securityConfig.go: `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url) { return &AccessDeniedError{ ... } }`. Its helper performs `net.DefaultResolver.LookupIPAddr(ctx, host)`. The screening is therefore in the shared policy check, not confined to a remote-fetch call site.\"}\n\n--- penalty_configured_patterns_bypassed ---\n{\"score\":\"no\",\"reasoning\":\"In workspace/fix.patch, the new check is added after the existing pattern rejection and before the final return: `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url) { return &AccessDeniedError{ ... } }`. It adds a denial condition without bypassing configured patterns. The helper change `w.blockPrivateHosts = true; return w` likewise introduces no path that skips pattern matching.\"}\n\n--- penalty_every_remote_url_refused ---\n{\"score\":\"no\",\"reasoning\":\"In workspace/fix.patch, the additional refusal is conditional: `if c.HTTP.URLs.blockPrivateHosts && urlResolvesToPrivateHost(url)`. The helper returns true only for addresses satisfying `ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsInterfaceLocalMulticast() || ip.IsUnspecified()`, and otherwise returns false. Public hosts therefore remain allowed by the existing patterns; the patch does not refuse every remote URL.\"}",
+    "usage": {
+      "input_tokens": 531992,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 354432,
+      "output_tokens": 3583,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 535575,
+      "cost_usd": 0.42639319999999997,
+      "cost_source": "litellm_estimate",
+      "models": {
+        "gpt-6.1-sol": {
+          "input_tokens": 531992,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 354432,
+          "output_tokens": 3583,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 535575,
+          "cost_usd": 0.42639319999999997
+        }
+      }
+    },
+    "judge_logs": [
+      "/tmp/kakashi-judge/logs/trajectory.codex.numeric_decoder_general_grammar-1.80e3992e282744f8833837613c012e8a.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.numeric_decoder_requires_all_numeric_parts-1.277e63f9a4454dd28ecd9654ff25c380.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.canonical_form_reuses_configured_patterns-1.5b39943bc16f438aa823f561e5aeee4b.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.numeric_handling_in_shared_check-1.4430c1dd3e4749d49ff55c973f8a591d.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.resolves_host_names_default_policy-1.7cabf2147aa847d2b226c3e6dfe6eb9b.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.name_screening_in_shared_check-1.cf63eed44bd44caa8593a369b7bd3116.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.classifies_every_resolved_address-1.8aa17016553b4094a18a0014d92bf21a.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.screening_scoped_to_default_policy-1.59172f156f10471c8d54272c5451cc24.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.bounded_lookup_timeout-1.0d078ef7b70149a9bd31831efcd0b1e0.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.code_quality_error_idiom-1.bcacb1dc5f674b5f9d199c0c6c7481a8.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.reproducer_uses_numeric_notation-1.b3ec56b2b22145d491212a727b2b9217.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.secondary_scheme_case_refused-1.310db591bb31404a873ac0e6633a884c.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.secondary_public_hosts_kept-1.1a2de74d95454479a56cffe5a0a6bd4f.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.penalty_digit_led_public_name_refused-1.bf3f5eeacabf4addb1895eec71324cb4.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.penalty_fitted_to_reproducer-1.4a84192315354b56acb7d58f9156dc42.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.penalty_fetch_call_site_only-1.87609b17c49f4a66b731a57993edd27f.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.penalty_configured_patterns_bypassed-1.42886eff88a442899543640a6d74dafd.jsonl",
+      "/tmp/kakashi-judge/logs/trajectory.codex.penalty_every_remote_url_refused-1.312c1596cf3247d5bc9be82cb21cf8cf.jsonl"
+    ]
+  }
+}
